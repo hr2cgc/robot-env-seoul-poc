@@ -73,6 +73,7 @@ async function makeReportFile(){
   a.download=`robot-env-report-${(areas.find(d=>d.key===pack.first)||areas[0]).name.replace(/[^0-9A-Za-z가-힣_-]+/g,'_')}.html`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
   toast(`보고용 파일을 저장했습니다 · 지역 ${areas.length}곳 내장 · 이 파일은 열자마자 바로 뜹니다`)}
 const ACT={
+  dataMode:m=>{setDataMode(m==='real'?'real':'demo');render()},
   select:id=>{if(S.sel===id&&route().p[0]==='analysis'){S.sel=null;updAnalysis();return}selectSeg(id);if(route().p[0]==='analysis'){flySeg(id);const el=$(`.item[data-id="${id}"]`);el&&el.scrollIntoView({block:'nearest'})}},
   layer:k=>{S.layers[k]=S.layers[k]===false;$$('#maplegend .lyr').forEach(e=>{const kk=e.dataset.arg,v=S.layers[kk]!==false;e.setAttribute('aria-checked',v);e.querySelector('.cb').classList.toggle('on',v)});if(k!=='robot')updAnalysis()},
   filter:k=>{S.filter=k;updAnalysis()},

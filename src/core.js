@@ -128,4 +128,7 @@ function noteOf(seg){const r=judge(seg),a=[];if(seg.kind&&seg.kind!=='sidewalk')
   return a.length?a.join(' · '):'특이사항 없음'}
 function trustMix(ids,res){const m={real:0,est:0,demo:0};ids.forEach(i=>{const t=res[i].trust,l=BYID[i].len;if(t==='field'||t==='obs')m.real+=l;else if(t==='est')m.est+=l;else m.demo+=l});return m}
 function modeLabel(){if(DS.kind==='demo')return ['시연 모드','가상 개념도 · 모든 속성이 가상값'];
-  return ['데모 데이터 활용','보행 네트워크·경사는 공개 데이터, 폭·단차·장애물은 샘플 데이터']}
+  if(S.dataMode==='real')return ['공개데이터만','샘플값을 쓰지 않음 · 공개데이터가 없는 항목은 미확인'];
+  return ['샘플 포함(시연)','보행 네트워크·경사(고도 추정)·일부 폭은 공개데이터, 나머지 폭과 단차·장애물 전부는 시연용 샘플값']}
+function setDataMode(m){if(S.dataMode===m)return;S.dataMode=m;applyMode(DS);MEMO.clear();if(typeof BASE!=='undefined'&&DS.key==='seoul:all')try{BASE=compute({w:1.2,s:5,d:2.0},[])}catch(e){}}
+function pubStats(c,minLen){const m=S.dataMode,k=S.minLen;S.minLen=minLen??S.minLen;S.dataMode='real';applyMode(DS);MEMO.clear();const r=compute(c,[]),l=siteList(c,[]);const o={cnt:{...r.cnt},km:r.km,go:l.sites.filter(x=>x.status==='go').length,cond:l.sites.filter(x=>x.status!=='go').length};S.dataMode=m;applyMode(DS);MEMO.clear();S.minLen=k;return o}

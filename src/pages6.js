@@ -17,7 +17,7 @@ function updBrief(){
   const tm=trustMix(cur.okIds,cur.res),tt=tm.real+tm.est+tm.demo||1,demoPct=Math.round(tm.demo/tt*100);
   const scope=scopeName();
   $('#bfTitle').innerHTML=`${esc(scope)}에서 운행조건을 충족하는 <em>후보지 ${fmtN(go.length)}곳</em>, <em class="u">추가 확인 필요 ${fmtN(cd.length)}곳</em>`;
-  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span>${S.req?esc(robotOf(S.req.robot).n)+'('+esc(robotOf(S.req.robot).tag)+') · ':''}운행조건 ${condText(c)}${S.req?'':'(시연용 가정)'} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
+  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span><span class="bf-poc">${S.dataMode==='real'?'공개데이터만':'샘플 포함 · 시연용'}</span>${S.req?esc(robotOf(S.req.robot).n)+'('+esc(robotOf(S.req.robot).tag)+') · ':''}운행조건 ${condText(c)}${S.req?'':'(시연용 가정)'} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
   const ml=modeLabel();
   const bar=(k,l)=>`<div class="bf-bar"><span>${l}</span><i><u style="width:${Math.round(cur.rs[k]/Math.max(1,...Object.values(cur.rs))*100)}%"></u></i><b>${fmtN(cur.rs[k])}</b></div>`;
   $('#bfLeft').innerHTML=`

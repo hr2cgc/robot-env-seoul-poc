@@ -781,3 +781,5 @@ body.brief #attr{right:476px;bottom:8px}
 .pv.p-none{color:var(--unk)}
 #attr{right:456px;bottom:10px;font-size:12px!important;color:var(--dim);background:rgba(17,20,23,.7)}
 .rq-tag{border:0;background:rgba(255,255,255,.06);border-radius:4px}
+.rs-mode{font-size:13px;color:var(--unk);margin-top:10px}.rs-mode.pub{color:#8FB4EA}
+.bf-poc+.bf-poc{margin-left:-4px}

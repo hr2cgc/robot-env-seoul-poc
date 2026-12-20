@@ -22,7 +22,8 @@ function condPanel(){
      <div class="cp-n" id="cpScope"></div></div>
    <div class="cp-g"><div class="cp-l"><span>운행조건</span><button class="lnk" data-act="resetCrit">기본값 복원</button></div>
      ${numRow('w')}${numRow('s')}${numRow('d')}
-     <div class="cp-n">장애물은 ‘없음’일 때만 통과합니다. 기본값(폭 1.2m·경사 5%·단차 2cm)은 데모용 예시이며 제조사 제원이나 법정 기준이 아닙니다.</div></div>
+     <div class="cp-n">장애물은 ‘없음’일 때만 통과합니다. 기본값(폭 1.2m·경사 5%·단차 2cm)은 시연용 가정값이며 제조사 제원이나 인증 기준이 아닙니다.</div></div>
+   <div class="cp-g"><div class="cp-l">판정 데이터</div><div class="seg" role="radiogroup" aria-label="판정 데이터"><button class="${S.dataMode!=='real'?'on':''}" data-act="dataMode" data-arg="demo" role="radio" aria-checked="${S.dataMode!=='real'}">샘플 포함 (시연)</button><button class="${S.dataMode==='real'?'on':''}" data-act="dataMode" data-arg="real" role="radio" aria-checked="${S.dataMode==='real'}">공개데이터만</button></div><div class="cp-n">${S.dataMode==='real'?'샘플값을 쓰지 않습니다. 단차·장애물 공개데이터가 없어 ‘충족’ 판정은 나오지 않고, 폭·경사로 확인된 제약만 표시됩니다.':'폭 대부분과 단차·장애물 전부가 시연용 샘플값입니다. 충족 판정은 모두 샘플값에 기대고 있습니다.'}</div></div>
    <div class="cp-g"><div class="cp-l">대상 공간</div><div id="cpSpace" class="cp-checks"></div><div class="cp-n">계단·육교·실내·지하는 항상 제외합니다.</div></div>
    <div class="cp-g" style="border-bottom:0">${numRow('minLen')}<div class="cp-n">충족 구간이 이 길이 이상 이어진 곳을 후보지로 봅니다.</div></div>
   </aside>`}
