@@ -11,7 +11,7 @@ const PURPOSES=[
   {k:'fix',n:'보행환경 개선 우선순위 검토',bg:'로봇 운행을 가로막는 보행공간 제약 구간을 찾아 시설 개선 우선순위를 검토하기 위함'},
   {k:'expand',n:'로봇 서비스 확대 지역 검토',bg:'로봇 서비스를 확대할 수 있는 지역을 서울시·자치구 단위로 비교 검토하기 위함'}];
 const REQ_ORGS=()=>['서울특별시 (본청)','서울시설공단'].concat(GU.map(g=>g[0]));
-const REQ_AREAS=()=>[['corr:cgc','청계천 산책로 일대','서울시설공단 AI 제설로봇 실증 검토 현장 중 하나'],['scope:all','서울특별시 전체','25개 자치구']].concat(GU.map(g=>['gu:'+g[0],g[0],'자치구 행정구역']));
+const REQ_AREAS=()=>[['corr:cgc','청계천 산책로 일대','서울시설공단 AI 제설로봇 실증 현장으로 거론된 곳 · 정확한 실증 구간은 공개되지 않아 하천 전 구간을 대상으로 함'],['scope:all','서울특별시 전체','25개 자치구']].concat(GU.map(g=>['gu:'+g[0],g[0],'자치구 행정구역']));
 S.reqs=[];try{S.reqs=JSON.parse(localStorage.getItem('re-reqs')||'[]')}catch(e){}
 try{const rp=JSON.parse(localStorage.getItem('re-reports')||'[]');if(Array.isArray(rp)&&rp.length&&!S.reports.length)S.reports=rp}catch(e){}
 function saveReports(){try{localStorage.setItem('re-reports',JSON.stringify(S.reports.slice(0,30)))}catch(e){}}

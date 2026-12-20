@@ -13,9 +13,10 @@ function areaOptions(){const sc=S.scope;
   if(DS.key==='seoul:all')return `<option value="scope:all" ${!sc?'selected':''}>서울특별시 전체</option><option value="corr:cgc" ${sc&&sc.corr==='cgc'?'selected':''}>청계천 산책로 일대 (시연 지역)</option>${sc&&sc.bbox?`<option value="" selected>${esc(sc.n||'지도 범위')} (직접 지정)</option>`:''}${GU.map(([n])=>`<option value="gu:${n}" ${sc&&sc.gu===n?'selected':''}>${n}</option>`).join('')}`;
   const ak=S.areaKey,real=DS.kind==='real';
   return `${!real?'<option value="" selected>분석 지역 선택</option>':''}${ak.startsWith('view:')?'<option value="" selected>지도 범위 (직접 지정)</option>':''}${GU.map(([n])=>`<option value="gu:${n}" ${real&&ak==='gu:'+n?'selected':''}>${n}</option>`).join('')}`}
+function reqChip(){return S.req?`<div class="cp-req"><span class="mono">${S.req.id}</span><span>${esc(S.req.org)} · ${esc(purposeOf(S.req.purpose).n)}</span><span>${esc(robotOf(S.req.robot).n)} (${esc(robotOf(S.req.robot).tag)})</span>${(S.req.crit.w!==S.w||S.req.crit.s!==S.s||S.req.crit.d!==S.d||S.req.minLen!==S.minLen||(S.req.mode||'demo')!==(S.dataMode==='real'?'real':'demo')||scopeName()!==S.req.areaName)?'<span class="cp-chg">신청 조건에서 바뀐 상태 · 신청 기록과 결과가 다를 수 있음</span>':''}</div>`:`<div class="cp-req"><span>신청 없이 직접 분석 중</span><a class="lnk" data-go="#/request">분석 신청</a></div>`}
 function condPanel(){
   return `<aside class="panel" id="left">
-   <div class="cp-h">분석 조건</div>${S.req?`<div class="cp-req"><span class="mono">${S.req.id}</span><span>${esc(S.req.org)} · ${esc(purposeOf(S.req.purpose).n)}</span><span>${esc(robotOf(S.req.robot).n)} (${esc(robotOf(S.req.robot).tag)})</span></div>`:`<div class="cp-req"><span>신청 없이 직접 분석 중</span><a class="lnk" data-go="#/request">분석 신청</a></div>`}
+   <div class="cp-h">분석 조건</div><div id="cpReq">${reqChip()}</div>
    <div class="cp-g"><div class="cp-l">분석 지역</div>
      <select class="field" data-sel="area" id="cpArea" aria-label="분석 지역">${areaOptions()}</select>
      <button class="btn sm cp-wide" data-act="viewArea" title="지금 지도에 보이는 사각형 범위만 분석합니다">지금 보이는 지도 범위만 분석</button>
@@ -27,7 +28,7 @@ function condPanel(){
    <div class="cp-g"><div class="cp-l">대상 공간</div><div id="cpSpace" class="cp-checks"></div><div class="cp-n">계단·육교·실내·지하는 항상 제외합니다.</div></div>
    <div class="cp-g" style="border-bottom:0">${numRow('minLen')}<div class="cp-n">충족 구간이 이 길이 이상 이어진 곳을 후보지로 봅니다.</div></div>
   </aside>`}
-function updCond(){if(!$('#cpSpace'))return;
+function updCond(){if(!$('#cpSpace'))return;if($('#cpReq'))$('#cpReq').innerHTML=reqChip();
   ['w','s','d','minLen'].forEach(k=>{const e=$('#ci-'+k);if(e&&document.activeElement!==e)e.value=critVal(k).toFixed(1);
     const isDef=k==='minLen'?S.minLen===DEFC.minLen:S[k]===DEFC[k];e&&e.classList.toggle('chg',!isDef)});
   const sel=$('#cpArea');if(sel)sel.innerHTML=areaOptions();
