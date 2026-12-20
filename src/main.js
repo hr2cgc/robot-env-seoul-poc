@@ -41,7 +41,7 @@ function render(){
 }
 const DEMO=DS;
 function saveUi(){try{localStorage.setItem('re-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}
-function loadUi(){try{const u=JSON.parse(localStorage.getItem('re-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='demo';S.pitch=55;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
+function loadUi(){try{const u=JSON.parse(localStorage.getItem('re-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='demo';S.pitch=0;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
 function pill(html,kind){const p=$('#loadpill');if(!p)return;if(!html){p.style.display='none';return}p.className='lp '+(kind||'');p.innerHTML=html;p.style.display='flex'}
 async function flow(key,force,noNav){
   const tok=++S._loadTok,t0=Date.now();
@@ -157,10 +157,10 @@ async function boot(){
   if(emb.length){try{Object.entries(window.EMBED.surveyBy||{}).forEach(([k,v])=>{if(!S.surveyBy[k])S.surveyBy[k]=v})}catch(e){}
     S.areaKey=AREAS[S.areaKey]&&emb.some(o=>o.key===S.areaKey)?S.areaKey:window.EMBED.first||emb[0].key;if(window.EMBED.base)S.base=window.EMBED.base;
     const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData();return}
-  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/request');S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();const tok=++S._loadTok;
+  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/request');S.view='iso';S._seoulLoading=true;useDataset(DEMO);$('#boot').style.display='none';$('#lmap').style.display='block';initLeaflet();applyBase();render();const tok=++S._loadTok;
     try{const ds=await loadSeoul((d,n)=>{if(tok===S._loadTok)pill(`<span class="spin sm"></span><b>서울 25개 구 데이터</b><span class="mono">${d}/${n}</span>`)});
-      if(tok===S._loadTok){pill(null);S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData()}
-      return}catch(e){pill(null);S.staticFailed=true;if(route().p[0]==='brief')render()}}
+      if(tok===S._loadTok){pill(null);S._seoulLoading=false;S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData()}
+      return}catch(e){pill(null);S._seoulLoading=false;S.staticFailed=true;if(route().p[0]==='brief')render()}}
   const wantMap=S.view==='map';S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();
   if(wantMap)flow(S.areaKey,false,true);
   else setTimeout(()=>{loadArea(S.areaKey).catch(()=>{})},1500);

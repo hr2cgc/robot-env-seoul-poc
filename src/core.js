@@ -20,7 +20,7 @@ const SCEN=[
 ];
 const S={preset:'snow',w:1.2,s:5,d:2.0,filter:'all',sel:'B-07',sort:'id',
   scen:{width:true,step:true,slope:false,obstacle:false},cmp:['A-01','B-07','C-12'],
-  survey:{},memos:{},extraHist:{},reports:[],cart:[],theme:'dark',size:'base',simError:false,layers:{ok:true,bad:true,unk:true,flow:true},view:'map',base:'basic',pitch:55,spaceTypes:{sidewalk:true,plaza:true,park:true,trail:false},dataMode:'demo',_loadTok:0,areaKey:'fav:cgc',vkey:'',saved:null,page:null};
+  survey:{},memos:{},extraHist:{},reports:[],cart:[],theme:'dark',size:'base',simError:false,layers:{ok:true,bad:true,unk:true,flow:false},view:'map',base:'basic',pitch:0,spaceTypes:{sidewalk:true,plaza:true,park:true,trail:false},dataMode:'demo',_loadTok:0,areaKey:'fav:cgc',vkey:'',saved:null,page:null};
 try{const t=localStorage.getItem('re-theme'),z=localStorage.getItem('re-size');if(t)S.theme=t;if(z)S.size=z}catch(e){}
 const crit=()=>({w:S.w,s:S.s,d:S.d});
 const activeMods=(m=S.scen)=>Object.keys(m).filter(k=>m[k]);

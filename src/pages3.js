@@ -76,7 +76,7 @@ function focusSec(f,mono){
    <h3 style="margin-top:14px;font-size:15px">환경개선 검토 대상 — 후보지 가장자리 제약 구간 (긴 순 ${f.edge.length}개)</h3><table><thead><tr><th>구간</th><th>제약 사유</th><th style="text-align:right">연장</th></tr></thead><tbody>${f.edge.map(e=>`<tr><td style="${mono}"><b>${e.id}</b></td><td>${esc(e.reason)}</td><td style="text-align:right;${mono}">${e.len}m</td></tr>`).join('')||'<tr><td colspan="3" style="color:#51627A">없음</td></tr>'}</tbody></table>`}
 function pgReport(id){
   const r=allReports().find(x=>x.id===id);if(!r)return notFound('보고서');
-  const s=r.snap,c=s.crit,mono="font-family:'JetBrains Mono',monospace",tot=s.tm.real+s.tm.est+s.tm.demo||1;
+  const s=r.snap,c=s.crit,mono="font-variant-numeric:tabular-nums",tot=s.tm.real+s.tm.est+s.tm.demo||1;
   const g=s.sites.filter(x=>x.status==='go').length;
   const srcRow=k=>{const m=s.src[k];return `<tr><td>${KN[k]}</td>${['field','obs','est','demo','none'].map(x=>`<td style="text-align:right;${mono}">${m[x]||'—'}</td>`).join('')}</tr>`};
   const doc=`<div class="paper"><div style="display:flex;justify-content:space-between;color:#51627A;font-size:14px"><span>${r.id} · 로봇운행 적합지역 검토보고 · 표준분석모델 신규 제안 PoC</span><span>${s.mode[0]} · ${s.mode[1]}</span></div>

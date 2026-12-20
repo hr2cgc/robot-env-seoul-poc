@@ -78,6 +78,7 @@ function ctlRender(){
 function drawMap(cur,mods,bef){
   ctlRender();
   if(DS.kind==='real'){$('#map').style.display='none';const lm=$('#lmap');if(lm.style.display!=='block'){lm.style.display='block';initLeaflet();LM&&LM.resize();applyBase()}drawLeaflet(cur,mods,bef);$('#attr').style.display='block';return}
+  if(S._seoulLoading){$('#map').style.display='none';const lm=$('#lmap');if(lm.style.display!=='block'){lm.style.display='block';initLeaflet();LM&&LM.resize()}return}/* 서울 데이터 로딩 중에는 가상 격자 대신 실제 배경지도를 먼저 띄움 */
   $('#lmap').style.display='none';$('#map').style.display='block';$('#attr').style.display='none';
   const f=isoFit(1010,900,10,30,20);MAPF={K:f.K,ox:f.ox+420,oy:f.oy+92};
   const sel=BYID[S.sel],st=sel?cur.res[S.sel].st:null;

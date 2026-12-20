@@ -25,17 +25,17 @@ function pgRequest(){
   const sel=(id,opts,v)=>`<select class="field" id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
   const num=(id,v,u,st,lab)=>`<label class="rq-num"><span>${lab}</span><span class="rq-in"><input class="field" id="${id}" type="number" step="${st}" value="${v??''}" ${d.robot==='custom'?'':'readonly'}><em>${u}</em></span></label>`;
   return shell([['분석 신청']],'로봇운행 적합지역 분석 신청',
-   '분석 대상지와 로봇 운행조건을 정하면 공개 공간정보로 운행 적합 후보지·제약 구간·현장조사 대상을 바로 산출합니다. 결과는 분석 이력에 남고 검토 보고서로 내려받을 수 있습니다.',
+   '대상지와 로봇 운행조건을 정하면 운행 적합 후보지·제약 구간·현장조사 대상을 산출합니다.',
    `<button class="btn" data-go="#/history">분석 이력</button>`,
    `<div class="rq">
     <div class="blk rq-form">
-     <div class="rq-sec"><div class="rq-n">1</div><div class="rq-body"><div class="h2">신청 정보</div>
+     <div class="rq-sec"><div class="rq-body"><div class="h2">신청 정보</div>
       <div class="rq-grid"><label><span>신청 기관</span>${sel('rqOrg',REQ_ORGS().map(o=>[o,o]),d.org)}</label>
        <label><span>분석 목적</span>${sel('rqPur',PURPOSES.map(p=>[p.k,p.n]),d.purpose)}</label></div></div></div>
-     <div class="rq-sec"><div class="rq-n">2</div><div class="rq-body"><div class="h2">분석 대상지</div>
+     <div class="rq-sec"><div class="rq-body"><div class="h2">분석 대상지</div>
       <div class="rq-grid"><label class="span2"><span>대상 지역</span>${sel('rqArea',areas.map(a=>[a[0],a[1]]),d.area)}</label></div>
       <p class="rq-note" id="rqAreaNote">${esc((areas.find(a=>a[0]===d.area)||areas[0])[2])}${d.area==='corr:cgc'?' · 하천 중심선에서 25m 이내 보행 구간(OpenStreetMap)':''}</p></div></div>
-     <div class="rq-sec"><div class="rq-n">3</div><div class="rq-body"><div class="h2">로봇 운행조건</div>
+     <div class="rq-sec"><div class="rq-body"><div class="h2">로봇 운행조건</div>
       <div class="rq-robots">${ROBOTS.map(r=>`<button class="rq-rb ${r.k===d.robot?'on':''}" data-act="rqRobot" data-arg="${r.k}"><b>${r.n}</b><span class="rq-tag">${r.tag}</span><small>${r.w!=null?`폭 ${r.w.toFixed(1)}m · 경사 ${r.s}% · 단차 ${r.d}cm`:'제원 직접 입력'}</small></button>`).join('')}</div>
       <div class="rq-grid3">${num('rqW',d.w,'m 이상','0.1','최소 통행 폭')}${num('rqS',d.s,'% 이하','0.1','최대 허용 경사')}${num('rqD',d.d,'cm 이하','0.1','최대 허용 단차')}</div>
       <p class="rq-note">${esc(rb.note)} 장애물은 '없음'일 때만 통과합니다.</p>
@@ -43,8 +43,6 @@ function pgRequest(){
      <div class="rq-foot"><span class="rq-note">공개 공간정보와 시연용 샘플값으로 계산합니다. 실제 운행 가능 여부·안전성은 판정하지 않습니다.</span><button class="btn solid" data-act="runReq">분석 실행</button></div>
     </div>
     <div class="rq-side">
-     <div class="blk rq-card"><div class="h2">이 분석모델이 하는 일</div>
-      <ol class="rq-steps"><li><b>운행 적합 후보지 산출</b><span>조건을 충족하는 보행 구간이 일정 규모 이상 이어진 곳</span></li><li><b>운행 제약 원인 확인</b><span>폭 부족·경사 초과·단차·장애물·미확인 구간과 값의 근거</span></li><li><b>현장조사 대상 선정·반영</b><span>판정을 바꿀 수 있는 미확인 구간부터 조사, 실측값 업로드</span></li><li><b>개선 효과 추정·보고서</b><span>시설 개선 가정 시 변화 추정, 검토보고서 출력</span></li></ol></div>
      <div class="blk rq-card"><div class="h2">최근 분석 <a class="lnk" data-go="#/history">전체 보기</a></div>
       ${S.reqs.length?`<div class="rq-recent">${S.reqs.slice(0,4).map(r=>`<button class="rq-ri" data-act="openReq" data-arg="${r.id}"><b>${esc(r.areaName)}</b><span>${esc(r.org)} · ${esc(purposeOf(r.purpose).n)}</span><small>${r.at} · 조건 충족 ${r.go}곳 · 추가 확인 ${r.cond}곳</small></button>`).join('')}</div>`:'<p class="rq-note" style="margin-top:10px">아직 실행한 분석이 없습니다.</p>'}</div>
      ${cur?`<div class="blk rq-card"><div class="h2">현재 결과</div><p class="rq-note" style="margin-top:8px">${esc(cur.areaName)} · ${esc(robotOf(cur.robot).n)}</p><div class="btns" style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-go="#/sites">후보지 보기</button><button class="btn sm" data-go="#/brief">종합 현황</button></div></div>`:''}
