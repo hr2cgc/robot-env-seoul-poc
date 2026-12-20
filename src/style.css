@@ -784,3 +784,6 @@ body.brief #attr{right:476px;bottom:8px}
 .rs-mode{font-size:13px;color:var(--unk);margin-top:10px}.rs-mode.pub{color:#8FB4EA}
 .bf-poc+.bf-poc{margin-left:-4px}
 .cp-chg{color:var(--unk);font-size:13px}
+
+/* 정비 지원 */
+.simstrip{display:flex;align-items:center;gap:14px;padding:10px 18px;font-size:14px;flex:none}.simstrip .tag{flex:none}

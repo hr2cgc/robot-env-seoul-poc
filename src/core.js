@@ -19,11 +19,11 @@ const SCEN=[
   {key:'obstacle',name:'장애물 정리',short:'장애물 정리',desc:'장애물이 있는 구간의 볼라드·적치물 등을 정리해 장애물이 없는 상태로 가정합니다.',check:'동절기 임시 적치물은 시기별로 달라 현장 점검을 병행해야 합니다.',item:'o'}
 ];
 const S={preset:'snow',w:1.2,s:5,d:2.0,filter:'all',sel:'B-07',sort:'id',
-  scen:{width:true,step:true,slope:false,obstacle:false},cmp:['A-01','B-07','C-12'],
+  scen:{width:false,step:false,slope:false,obstacle:false,pick:false},fixIds:[],mgrF:'all',scTab:'cmp',cmp:['A-01','B-07','C-12'],
   survey:{},memos:{},extraHist:{},reports:[],cart:[],theme:'dark',size:'base',simError:false,layers:{ok:true,bad:true,unk:true,flow:false},view:'map',base:'basic',pitch:0,spaceTypes:{sidewalk:true,plaza:true,park:true,trail:false},dataMode:'demo',_loadTok:0,areaKey:'fav:cgc',vkey:'',saved:null,page:null};
 try{const t=localStorage.getItem('re-theme'),z=localStorage.getItem('re-size');if(t)S.theme=t;if(z)S.size=z}catch(e){}
 const crit=()=>({w:S.w,s:S.s,d:S.d});
-const activeMods=(m=S.scen)=>Object.keys(m).filter(k=>m[k]);
+const activeMods=(m=S.scen)=>Object.keys(m).filter(k=>m[k]&&(k!=='pick'||(S.fixIds&&S.fixIds.length)));
 function setTargets(){}
 function scenTargets(key,c=crit()){return SEGS.filter(s=>{const v=effVals(s,[],c);
   return key==='width'?(v.w!=null&&v.w<c.w-1e-9):key==='step'?(v.d==null||v.d>c.d+1e-9):key==='slope'?(v.s!=null&&v.s>c.s+1e-9):v.o==='있음'}).map(s=>s.id)}
@@ -38,6 +38,7 @@ function effVals(seg,mods=[],c=crit()){
   if(mods.includes('step')){const t=Math.max(0,Math.round((c.d-0.5)*10)/10);if(v.d==null){v.d=t;src.d='plan'}else if(v.d>c.d+E){v.d=Math.min(v.d,t);src.d='plan'}}
   if(mods.includes('slope')&&v.s!=null&&v.s>c.s+E){v.s=Math.min(v.s,Math.max(0,Math.round((c.s-0.5)*10)/10));src.s='plan'}
   if(mods.includes('obstacle')&&v.o==='있음'){v.o='없음';src.o='plan'}
+  if(mods.includes('pick')&&S.fixIds&&S.fixIds.includes(seg.id)){if(v.w!=null&&v.w<c.w-E){v.w=c.w;src.w='plan'}if(v.s!=null&&v.s>c.s+E){v.s=c.s;src.s='plan'}if(v.d!=null&&v.d>c.d+E){v.d=c.d;src.d='plan'}if(v.o==='있음'){v.o='없음';src.o='plan'}}
   v.src=src;return v;
 }
 function judge(seg,c=crit(),mods=[]){
@@ -61,7 +62,7 @@ function reason(r,c=crit()){
     return a.join(' · ')+(r.near?' · 기준 근접':'')}
   return r.unks.length>=4?'전부 미확인':r.unks.map(k=>KN[k]).join('·')+' 미확인';
 }
-const MEMO=new Map();function memoKey(tag,c,mods){return tag+'|'+JSON.stringify(c)+'|'+JSON.stringify(mods)+'|'+JSON.stringify(S.survey)+'|'+SEGS.length+'|'+(SEGS[0]&&SEGS[0].id)+'|'+(SEGS[SEGS.length-1]&&SEGS[SEGS.length-1].id)+'|'+S.dataMode+'|'+S.minLen}
+const MEMO=new Map();function memoKey(tag,c,mods){return tag+'|'+JSON.stringify(c)+'|'+JSON.stringify(mods)+'|'+JSON.stringify(S.survey)+'|'+SEGS.length+'|'+(SEGS[0]&&SEGS[0].id)+'|'+(SEGS[SEGS.length-1]&&SEGS[SEGS.length-1].id)+'|'+S.dataMode+'|'+S.minLen+'|'+(mods.includes('pick')?(S.fixIds||[]).join(','):'')}
 function memo(tag,c,mods,fn){const k=memoKey(tag,c,mods);if(MEMO.has(k))return MEMO.get(k);const v=fn();MEMO.set(k,v);if(MEMO.size>12)MEMO.delete(MEMO.keys().next().value);return v}
 function compute(c=crit(),mods=[]){return memo('c',c,mods,()=>compute0(c,mods))}
 function compute0(c,mods){
@@ -101,7 +102,7 @@ const KIND={sidewalk:'보도',plaza:'보행자 도로·광장',park:'공원·산
 let EXCL=[];
 const inScope=s=>{const sc=S.scope;if(!sc)return true;if(sc.corr)return corrHit(s,sc.corr);if(sc.gu)return s.gu===sc.gu;if(sc.bbox){const m=s.geo[Math.floor(s.geo.length/2)],b=sc.bbox;return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}return true};
 const isTarget=s=>{const k=s.kind||'sidewalk';return k!=='steps'&&k!=='indoor'&&S.spaceTypes[k]!==false&&inScope(s)};
-function applySpace(){const all=DS.segs;setSegs(all.filter(isTarget));EXCL=all.filter(s=>!isTarget(s)&&inScope(s))}
+function applySpace(){const all=DS.segs;setSegs(all.filter(isTarget));EXCL=all.filter(s=>!isTarget(s)&&inScope(s));S.fixIds=(S.fixIds||[]).filter(i=>BYID[i]);if(!S.fixIds.length)S.scen.pick=false}
 const scopeName=()=>DS.key!=='seoul:all'?DS.name:!S.scope?'서울특별시 전체':S.scope.gu?S.scope.gu:(S.scope.n||'지도 범위');
 S.surveyBy={};try{S.surveyBy=JSON.parse(localStorage.getItem('re-surveyBy')||'{}')}catch(e){}
 const dsKey=ds=>ds?(ds.kind==='demo'?'demo':(ds.key||'x')):null;
@@ -132,3 +133,20 @@ function modeLabel(){if(DS.kind==='demo')return ['시연 모드','가상 개념�
   return ['샘플 포함(시연)','보행 네트워크·경사(고도 추정)·일부 폭은 공개데이터, 나머지 폭과 단차·장애물 전부는 시연용 샘플값']}
 function setDataMode(m){if(S.dataMode===m)return;S.dataMode=m;applyMode(DS);MEMO.clear();if(typeof BASE!=='undefined'&&DS.key==='seoul:all')try{BASE=compute({w:1.2,s:5,d:2.0},[])}catch(e){}}
 function pubStats(c,minLen){const m=S.dataMode,k=S.minLen;S.minLen=minLen??S.minLen;S.dataMode='real';applyMode(DS);MEMO.clear();const r=compute(c,[]),l=siteList(c,[]);const o={cnt:{...r.cnt},km:r.km,go:l.sites.filter(x=>x.status==='go').length,cond:l.sites.filter(x=>x.status!=='go').length};S.dataMode=m;applyMode(DS);MEMO.clear();S.minLen=k;return o}
+
+/* ---- 관리 유형(공간 유형 기준 추정) : 실제 관리기관은 확인 필요 ---- */
+const MGR={road:['도로 부속 보도','도로관리청(서울시 또는 자치구) · 도로 등급·폭에 따라 다름, 확인 필요'],walk:['보행자 전용 통로','도로관리청 또는 시설 관리자 · 확인 필요'],park:['공원·산책로','공원 관리기관(서울시 또는 자치구) · 확인 필요'],plaza:['광장·보행자 도로','광장·시설 관리기관 · 확인 필요']};
+function mgrKey(s){const k=s.kind||'sidewalk';if(k==='park'||k==='trail')return 'park';if(k==='plaza')return 'plaza';return s.road?'road':'walk'}
+const mgrName=s=>MGR[mgrKey(s)][0],mgrNote=s=>MGR[mgrKey(s)][1];
+/* ---- 정비 우선순위: '제약' 구간 하나를 정비했다고 가정할 때 이어지는 비제약(충족·미확인) 연결 연장 ---- */
+function priorityList(c=crit()){return memo('p',c,[],()=>{
+  const cur=compute(c,[]),res=cur.res,nb=SEGS.filter(s=>res[s.id].st!=='bad').map(s=>s.id);
+  const cs=components(nb),node={};cs.forEach((g,i)=>g.ids.forEach(id=>{const s=BYID[id];[s.a.join(','),s.b.join(',')].forEach(k=>{node[k]=i})}));
+  const out=[];SEGS.forEach(s=>{const r=res[s.id];if(r.st!=='bad')return;const ad=new Set();[s.a.join(','),s.b.join(',')].forEach(k=>{if(node[k]!=null)ad.add(node[k])});
+    const lens=[...ad].map(i=>cs[i].len),merged=s.len+lens.reduce((a,b)=>a+b,0),gain=merged-(lens.length?Math.max(...lens):0);
+    const est=r.fails.some(f=>r.v.src[f.k]==='est'),demo=r.fails.some(f=>r.v.src[f.k]==='demo'),real=r.fails.every(f=>['field','obs'].includes(r.v.src[f.k]));
+    out.push({s,r,merged,gain,links:ad.size,est,demo,real})});
+  out.sort((a,b)=>b.gain-a.gain||a.r.fails.length-b.r.fails.length||b.s.len-a.s.len);out.forEach((x,i)=>x.rank=i+1);return out})}
+const FIXN={w:'유효 폭 확보(가로시설물·지장물 이설 등)',s:'경사 완화',d:'단차 정비',o:'장애물·적치물 정리'};
+
+function modName(k,short){if(k==='pick')return short?'선택 구간 정비':'우선순위 선택 구간 정비';const x=SCEN.find(y=>y.key===k);return x?(short?x.short:x.name):k}

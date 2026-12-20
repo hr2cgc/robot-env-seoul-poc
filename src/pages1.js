@@ -58,6 +58,7 @@ function itemHTML(r,cur){
       const cls=f?'bad':un?'unk':'ok';
       return `<div class="fact"><small><span>${lab}</span>${pv(r.v.src[k])}</small><b class="${cls}">${k==='o'?(val==null?'미확인':val):val==null?'미확인':(+val).toFixed(1)+`<span class="u">${unit}</span>`}</b></div>`};
     h+=`<div class="more"><div class="facts">${fx('w','폭',v.w,'m')}${fx('s','경사',v.s,'%')}${fx('d','단차',v.d,'cm')}${fx('o','장애물',v.o,'')}</div>
+    <div class="note" style="margin:8px 0 2px;font-size:13px">관리 유형(추정): <b>${mgrName(s)}</b> · ${mgrNote(s)}</div>
     <div class="acts"><button class="btn sm" data-go="#/segment/${s.id}">구간 상세 보기</button><button class="btn sm" data-act="survey" data-arg="${s.id}">현장조사 값 입력</button></div></div>`}
   return h+'</div>';
 }

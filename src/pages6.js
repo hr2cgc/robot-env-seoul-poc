@@ -16,8 +16,9 @@ function updBrief(){
   const mods=['width','step'],aft=siteList(c,mods),aftC=aft.cur,sumGo=x=>x.filter(s=>s.status==='go').reduce((a,s)=>a+s.conf,0),nGo=x=>x.filter(s=>s.status==='go').length;
   const tm=trustMix(cur.okIds,cur.res),tt=tm.real+tm.est+tm.demo||1,demoPct=Math.round(tm.demo/tt*100);
   const scope=scopeName();
-  $('#bfTitle').innerHTML=`${esc(scope)}에서 운행조건을 충족하는 <em>후보지 ${fmtN(go.length)}곳</em>, <em class="u">추가 확인 필요 ${fmtN(cd.length)}곳</em>`;
-  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span><span class="bf-poc">${S.dataMode==='real'?'공개데이터만':'샘플 포함 · 시연용'}</span>${S.req?esc(robotOf(S.req.robot).n)+'('+esc(robotOf(S.req.robot).tag)+') · ':''}운행조건 ${condText(c)}${S.req?'':'(시연용 가정)'} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
+  const PL=priorityList(c),plKm=PL.reduce((a,x)=>a+x.s.len,0);
+  $('#bfTitle').innerHTML=`${esc(scope)}의 로봇 <em>운행 제약 구간 ${fmtN(PL.length)}개(${kmf(plKm)}km)</em>, <em class="u">운행 연결 후보지 ${fmtN(go.length)}곳</em>`;
+  $('#bfSub').innerHTML=`<span class="bf-poc">기능 검증용 데모</span><span class="bf-poc">${S.dataMode==='real'?'공개데이터만':'샘플 포함 · 시연용'}</span>${S.req?esc(robotOf(S.req.robot).n)+'('+esc(robotOf(S.req.robot).tag)+') · ':''}운행조건 ${condText(c)}${S.req?'':'(시연용 가정)'} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
   const ml=modeLabel();
   const bar=(k,l)=>`<div class="bf-bar"><span>${l}</span><i><u style="width:${Math.round(cur.rs[k]/Math.max(1,...Object.values(cur.rs))*100)}%"></u></i><b>${fmtN(cur.rs[k])}</b></div>`;
   $('#bfLeft').innerHTML=`
@@ -31,10 +32,11 @@ function updBrief(){
   $('#bfRight').innerHTML=`<section><h3>주요 후보지 <span>현재 충족 연장 순</span></h3>${top.map(si=>`<div class="bf-site ${S._bfFocus&&S.site===si.rid?'sel':''}" data-act="bfSite" data-arg="${si.rid}" role="button" title="지도에서 후보지 ${si.key} 보기"><div class="bf-sh"><span class="sc-k ${SCOL[si.status]}">${si.key}</span><div style="flex:1;min-width:0"><b title="${esc(si.name)}">${esc(si.name)}</b></div><span class="tag ${SCOL[si.status]}">${SST[si.status]}</span></div>
      ${rangeBar(si,scale)}<div class="bf-sn"><span>현재 충족 <b>${km2(si.conf)}km</b></span><span>추가 충족 시 <b>${km2(si.maxLen)}km</b></span></div></div>`).join('')||'<div class="bf-note">조건을 만족하는 후보지가 없습니다.</div>'}
     ${sl.sites.length>3?`<div class="bf-note">그 외 후보지 ${fmtN(sl.sites.length-3)}곳</div>`:''}</section>
-   <section><h3>시설 개선을 가정하면 <span>보도 폭 +0.3m · 단차 정비</span></h3>
+   <section><h3>정비 우선순위 상위 <span>시뮬레이션 · 정비 시 이어지는 연장 순</span></h3>${PL.slice(0,3).map(x=>`<div class="bf-sn" style="margin:6px 0"><span><a class="lnk" data-go="#/segment/${x.s.id}">${x.s.id}</a> ${mgrName(x.s)} · ${esc(reason(x.r))}</span><span>+<b>${kmf(x.gain)}km</b></span></div>`).join('')||'<div class="bf-note">제약 구간이 없습니다.</div>'}<div class="bf-note"><a class="lnk" data-go="#/priority">정비 우선순위 전체 보기</a></div></section>
+   <section><h3>정비를 가정하면 <span>시뮬레이션 · 보도 폭 +0.3m · 단차 정비</span></h3>
     <div class="bf-cmp"><div><small>조건 충족 후보지</small><b>${fmtN(go.length)}<i>→</i>${fmtN(nGo(aft.sites))}<em>곳</em></b></div><div><small>충족 구간 총연장</small><b>${kmf(cur.km)}<i>→</i>${kmf(aftC.km)}<em>km</em></b></div></div>
-    <div class="bf-note">개선을 가정한 예상치이며 현재 상태가 아닙니다. 공사 가능 여부와 비용은 포함하지 않았습니다.</div></section>
-   <section><h3>다음 단계</h3><ol class="bf-steps"><li><b>현장 확인</b> 후보지 우선 조사 ${fmtN(need)}구간 (단차·장애물·유효 폭 실측)</li><li><b>대상지 선정</b> 조건 충족 후보지 중 실증 대상 확정</li><li><b>시설 개선 검토</b> 후보지 가장자리 제약 구간 정비 효과 검토</li></ol></section>`;
+    <div class="bf-note">정비를 가정한 시뮬레이션 결과이며 현재 상태가 아닙니다. 공사 가능 여부와 비용은 포함하지 않았습니다.</div></section>
+   <section><h3>다음 단계</h3><ol class="bf-steps"><li><b>관리 주체 확인</b> 우선순위 상위 구간의 실제 관리기관(도로·공원 등) 확인</li><li><b>정비 대상지 대조</b> 진행 중인 보도·가로시설물 정비 대상지와 겹치는지 확인</li><li><b>현장 확인</b> 미확인 값이 있는 우선 조사 ${fmtN(need)}구간 실측</li></ol></section>`;
   bfMapCtl();
   drawMap(cur,[],cur);
   if(S._bfFocus&&siteByRid(S.site)){setTimeout(()=>bfFly(S.site),60);return}

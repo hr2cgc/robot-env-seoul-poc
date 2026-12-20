@@ -16,7 +16,7 @@ function pgSiteDetail(rid){
   const mp=isoBox(780,470,items,{pad:20,padT:20,padB:20,under,focus:true});
   const lead=st==='go'?(si.unk.length?`충족 구간만으로 ${km2(si.conf)}km 규모의 연결망이 이어져 후보 조건(${(S.minLen/1000).toFixed(1)}km)을 넘습니다. 미확인 ${si.unk.length}개 구간(${lenOf(si.unk)}m)이 충족으로 확인되면 연결망이 최대 ${km2(si.maxLen)}km까지 늘어날 수 있습니다.`:`네 항목이 모두 값으로 충족돼 ${km2(si.conf)}km 규모의 연결망을 이룹니다.`)
     :`현재 조건 충족 연장이 ${km2(si.conf)}km로 기준(${(S.minLen/1000).toFixed(1)}km)에 못 미칩니다. 우선 조사 <b>${si.need.length}개 구간</b>(${lenOf(si.need)}m)이 충족으로 확인되면 조건 충족 후보지가 될 수 있습니다.`;
-  return shell([['운행 적합성 분석','#/sites'],['후보지 '+si.key]],`후보지 ${si.key} · ${esc(si.name)} <span style="vertical-align:middle;margin-left:10px"><span class="tag lg ${SCOL[st]}">${SST[st]}</span></span>`,lead,
+  return shell([['운행환경 분석','#/sites'],['후보지 '+si.key]],`후보지 ${si.key} · ${esc(si.name)} <span style="vertical-align:middle;margin-left:10px"><span class="tag lg ${SCOL[st]}">${SST[st]}</span></span>`,lead,
    `<button class="btn" data-act="siteOnMap" data-arg="${si.rid}">지도에서 보기</button><button class="btn solid" data-act="siteReport" data-arg="${si.rid}">보고서 만들기</button>`,
    `<div class="scroll" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding-right:4px">
     <div class="blk" style="padding:18px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
@@ -45,7 +45,7 @@ function pgSurvey(){
   const tb=rows.length?`<table class="t"><thead><tr><th>구간</th><th>후보지</th><th>비어 있는 값</th><th>연장</th><th>충족 확인 시 예상 증가</th><th>우선</th><th></th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr><td class="mono"><b>${r.v.id}</b></td><td><span class="tag ${SCOL[r.si.status]}">${r.si.key}</span> <span class="sub">${esc(r.si.name)}</span></td><td>${r.v.miss.map(k=>KN[k]).join('·')}</td><td class="mono">${fmtN(BYID[r.v.id].len)}m</td><td class="mono">${r.v.gain>0?'+'+(r.v.gain>=1000?km2(r.v.gain)+'km':r.v.gain+'m'):'—'}</td><td>${r.need?'<b style="color:var(--unk)">후보지 우선 조사</b>':'<span class="sub">범위 확장</span>'}</td><td style="text-align:right"><button class="btn sm" data-act="survey" data-arg="${r.v.id}">값 입력</button></td></tr>`).join('')}</tbody></table>`
     :'<div class="ph" style="margin:20px;padding:40px">후보지 안에 확인이 필요한 구간이 없습니다</div>';
   const c=S.setup&&S.setup.csv;
-  return shell([['운행 적합성 분석','#/sites'],['현장 확인']],'현장 확인 목록','값이 비어 판정을 보류한 후보지 안 구간입니다. 충족으로 확인되면 연결망이 크게 늘어나는 구간부터 보여 줍니다.',
+  return shell([['운행환경 분석','#/sites'],['현장 확인']],'현장 확인 목록','값이 비어 판정을 보류한 후보지 안 구간입니다. 충족으로 확인되면 연결망이 크게 늘어나는 구간부터 보여 줍니다.',
    `<button class="btn" data-act="surveyCsv">조사 목록 내려받기 (CSV)</button><button class="btn solid" data-act="csvPick">조사 결과 올리기 (CSV)</button><input type="file" id="csvIn" accept=".csv,text/csv" style="display:none">`,
    `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px"><div class="blk" style="padding:18px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
     <div><div class="sub">확인 필요 구간 (후보지 내)</div><div class="bigfig" style="font-size:30px">${fmtN(rows.length)}<span style="font-size:16px;color:var(--muted)">구간 · ${kmf(len)}km</span></div></div>

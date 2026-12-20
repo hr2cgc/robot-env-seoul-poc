@@ -1,5 +1,5 @@
 /* ============ shell / router ============ */
-const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행 적합성 분석','#/sites'],['districts','자치구 현황','#/districts'],['scenarios','개선 시뮬레이션','#/scenarios'],['history','분석 이력','#/history']];
+const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행환경 분석','#/sites'],['priority','정비 우선순위','#/priority'],['scenarios','정비 전후 비교','#/scenarios'],['districts','자치구 현황','#/districts'],['history','분석 이력','#/history']];
 const GONE={compare:'#/analysis',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
 function route(){const h=(location.hash.slice(1)||'/sites').split('?');const p=h[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});const q=new URLSearchParams(h[1]||'');return {p,q}}
 function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=NAV.map(n=>`<a data-k="${n[0]}" data-t="${n[1]}" data-go="${n[2]}">${n[1]}</a>`).join('')+'<i class="nav-ind"></i>'}
@@ -14,7 +14,7 @@ function render(){
   const map=pg==='analysis'||pg==='sites'||pg==='brief';document.body.classList.toggle('brief',pg==='brief');if(!map){$('#map').style.display='none';$('#lmap').style.visibility='hidden'}else $('#lmap').style.visibility='';
   const navKey=({sites:'fit',analysis:'fit',segment:'fit',site:'fit',survey:'fit',report:'fit'})[pg]||pg;
   navSet(navKey);
-  const mb=$('#modeBadge');if(mb){const ml=modeLabel();mb.className='mbadge';mb.innerHTML='<b>데모 데이터 활용</b><span>폭·단차·장애물은 샘플 데이터</span>';mb.title='보행 네트워크와 경사는 공개 데이터, 보도 폭·단차·장애물은 데모용 샘플 데이터입니다. 실제 구축 시 확보 데이터와 현장 실측으로 대체합니다.'}
+  const mb=$('#modeBadge');if(mb){const ml=modeLabel();mb.className='mbadge';mb.innerHTML=`<b>${ml[0]}</b><span>${S.dataMode==='real'&&DS.kind==='real'?'샘플값 없음 · 없는 값은 미확인':'폭·단차·장애물 샘플값 포함'}</span>`;mb.title=ml[1]}
   persistSurvey();
   let h;
   switch(pg){
@@ -25,6 +25,7 @@ function render(){
     case 'analysis':h=pgAnalysis();break;
     case 'segment':h=pgSegment(p[1],q.get('tab'));break;
     case 'scenarios':h=pgScenarios();break;
+    case 'priority':h=pgPriority();break;
     case 'report':h=pgReport(p[1]);break;
     case 'request':h=pgRequest();break;
     case 'districts':h=pgDistricts();break;
@@ -77,7 +78,12 @@ const ACT={
   select:id=>{if(S.sel===id&&route().p[0]==='analysis'){S.sel=null;updAnalysis();return}selectSeg(id);if(route().p[0]==='analysis'){flySeg(id);const el=$(`.item[data-id="${id}"]`);el&&el.scrollIntoView({block:'nearest'})}},
   layer:k=>{S.layers[k]=S.layers[k]===false;$$('#maplegend .lyr').forEach(e=>{const kk=e.dataset.arg,v=S.layers[kk]!==false;e.setAttribute('aria-checked',v);e.querySelector('.cb').classList.toggle('on',v)});if(k!=='robot')updAnalysis()},
   filter:k=>{S.filter=k;updAnalysis()},
-  scenToggle:k=>{S.scen[k]=!S.scen[k];render()},
+  scenToggle:k=>{if(k==='pick'&&!(S.fixIds||[]).length){toast('정비 우선순위에서 구간을 먼저 골라 주세요');return}S.scen[k]=!S.scen[k];render()},
+  togFix:id=>{const a=S.fixIds||(S.fixIds=[]),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);S.scen.pick=a.length>0;MEMO.clear();toast(i>=0?'정비 가정에서 뺐습니다':'정비 가정에 넣었습니다 · 정비 전후 비교에 반영');render()},
+  fixTop:n=>{const L=priorityList().filter(x=>S.mgrF==='all'||mgrKey(x.s)===S.mgrF).slice(0,+n);S.fixIds=L.map(x=>x.s.id);S.scen.pick=S.fixIds.length>0;MEMO.clear();toast(L.length?`상위 ${L.length}개 구간을 정비 가정에 넣었습니다`:'제약 구간이 없습니다');render()},
+  fixClear:()=>{S.fixIds=[];S.scen.pick=false;MEMO.clear();render()},
+  mgrF:k=>{S.mgrF=k;render()},
+  badTab:()=>{S.filter='bad';if(route().p[0]!=='analysis')location.hash='#/analysis';else render()},
   goReport:()=>{S._repMods=activeMods();newReportModal()},
   survey:id=>surveyModal(id),surveySave:id=>surveySave(id),
   closeModal:()=>closeModal(),

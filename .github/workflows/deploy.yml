@@ -39,6 +39,13 @@ jobs:
           else
             echo "data/ 없음 — '서울 보행 데이터 갱신'을 먼저 실행하세요"
           fi
+      - name: 이전 버전 보존 (backup-poc-v2 → /prev/)
+        run: |
+          git fetch --depth 1 origin backup-poc-v2
+          git worktree add /tmp/prev FETCH_HEAD
+          mkdir -p _site/prev
+          node /tmp/prev/tools/build-app.mjs _site/prev/index.html
+          if [ -d data ]; then cp -r data _site/prev/data; fi
       - name: gh-pages 브랜치에 게시
         uses: peaceiris/actions-gh-pages@v4
         with:
