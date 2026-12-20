@@ -76,16 +76,11 @@ function pgDistricts(){
   const L=districtStats().sort((a,b)=>b.okKm-a.okKm),mx=Math.max(...L.map(x=>x.okKm))||1,T=L.reduce((t,x)=>({go:t.go+x.go,cond:t.cond+x.cond,ok:t.ok+x.okKm,km:t.km+x.km}),{go:0,cond:0,ok:0,km:0});
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   return shell([['자치구 현황']],'자치구별 로봇 운행환경 현황',
-   `같은 운행조건(${condText()})과 최소 연결망 ${(S.minLen/1000).toFixed(1)}km로 25개 자치구를 비교합니다. 행을 누르면 해당 자치구로 분석합니다. ‘보도 폭 공개값 확보율’은 OpenStreetMap에 폭 정보가 있는 구간 비율로, 낮을수록 실측·자료 확보가 더 필요합니다(단차·장애물은 모든 구가 샘플값).`,
+   `${condText()} · 최소 연결망 ${(S.minLen/1000).toFixed(1)}km 기준. 행을 누르면 그 자치구로 분석합니다.`,
    `<button class="btn" data-go="#/request">조건 바꿔 분석 신청</button>`,
    `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
-    <div class="blk" style="padding:18px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
-     <div><div class="sub">조건 충족 후보지</div><div class="bigfig" style="font-size:30px;color:var(--ok)">${fmtN(T.go)}<span style="font-size:16px;color:var(--muted)">곳</span></div></div>
-     <div><div class="sub">추가 확인 필요</div><div class="bigfig" style="font-size:30px;color:var(--unk)">${fmtN(T.cond)}<span style="font-size:16px;color:var(--muted)">곳</span></div></div>
-     <div><div class="sub">충족 구간 총연장</div><div class="bigfig" style="font-size:30px">${kmf(T.ok)}<span style="font-size:16px;color:var(--muted)">km</span></div></div>
-     <div><div class="sub">분석 보행공간</div><div class="bigfig" style="font-size:30px">${kmf(T.km)}<span style="font-size:16px;color:var(--muted)">km · 25개 구</span></div></div></div>
     <div class="blk scroll" style="flex:1;padding:6px 8px 14px"><table class="t dt"><thead><tr><th>자치구</th><th>충족 구간 연장</th><th style="text-align:right">조건 충족 후보지</th><th style="text-align:right">추가 확인 필요</th><th style="text-align:right">우선 조사 구간</th><th style="text-align:right">미확인 비율</th><th style="text-align:right">보도 폭 공개값 확보율</th><th style="text-align:right">분석 구간</th></tr></thead><tbody>
-     ${L.map(x=>`<tr class="click" data-act="area" data-arg="gu:${x.n}"><td><b>${x.n}</b></td><td><div class="dbar"><i style="width:${(x.okKm/mx*100).toFixed(1)}%"></i><span>${kmf(x.okKm)}km</span></div></td><td class="mono" style="text-align:right;color:var(--ok)">${x.go}</td><td class="mono" style="text-align:right;color:var(--unk)">${x.cond}</td><td class="mono" style="text-align:right">${fmtN(x.needs)}</td><td class="mono" style="text-align:right">${pct(x.unk,x.segs)}%</td><td class="mono" style="text-align:right">${pct(x.wObs,x.segs)}%</td><td class="mono" style="text-align:right">${fmtN(x.segs)}</td></tr>`).join('')}</tbody></table></div></div>`)}
+     ${L.map(x=>`<tr class="click" data-act="area" data-arg="gu:${x.n}"><td><b>${x.n}</b></td><td><div class="dbar"><i style="width:${(x.okKm/mx*100).toFixed(1)}%"></i><span>${kmf(x.okKm)}km</span></div></td><td class="mono" style="text-align:right">${x.go}</td><td class="mono" style="text-align:right">${x.cond}</td><td class="mono" style="text-align:right">${fmtN(x.needs)}</td><td class="mono" style="text-align:right">${pct(x.unk,x.segs)}%</td><td class="mono" style="text-align:right">${pct(x.wObs,x.segs)}%</td><td class="mono" style="text-align:right">${fmtN(x.segs)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>서울 전체</b></td><td><span class="mono">${kmf(T.ok)}km</span><span class="sub"> / ${kmf(T.km)}km</span></td><td class="mono" style="text-align:right">${fmtN(T.go)}</td><td class="mono" style="text-align:right">${fmtN(T.cond)}</td><td colspan="4"></td></tr></tfoot></table></div><p class="fnote">보도 폭 공개값 확보율: OpenStreetMap에 폭 정보가 있는 구간의 비율입니다. 단차·장애물은 모든 자치구가 샘플값입니다.</p></div>`)}
 
 /* 분석 이력 */
 function pgHistory(){

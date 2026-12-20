@@ -734,3 +734,50 @@ html,body{background:#111417;font-variant-numeric:tabular-nums}
 .rq-form{flex:none;align-self:flex-start;max-height:100%;width:calc(100% - 456px)}
 .scard.sel,.scard.on{border-color:rgba(255,255,255,.28)!important;box-shadow:none!important}
 .scard{border-radius:8px}
+
+/* ===== v3: 떠 있는 카드 대신 화면 가장자리에 붙은 업무시스템 배치 ===== */
+#top{left:0;right:0;top:0;height:60px;border-radius:0;border:0;border-bottom:1px solid var(--line);padding:0 24px;background:#15181c}
+nav a.on::after{bottom:-11px}
+#left.panel,#right.panel{top:60px;bottom:0;border-radius:0;border:0;background:#15181c}
+#left.panel{left:0;width:396px;border-right:1px solid var(--line);padding:20px 24px 16px}
+#right.panel{right:0;width:444px;border-left:1px solid var(--line)}
+#mapctl,#mapbar{top:76px}
+.lp{top:76px}
+#cond{top:76px}
+#pop{top:68px;right:16px}
+.pg{left:0;right:0;top:60px;bottom:0;padding:22px 32px 24px}
+.pg-h{padding:0 0 16px;align-items:center}
+.pg-h h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pg-h p{font-size:14px;margin-top:4px;color:var(--muted)}
+.pg-h .btn{height:34px}
+.blk{border-radius:8px;background:#15181c;border-color:var(--line2)}
+.fnote{font-size:13px;color:var(--dim);margin-top:8px}
+/* 표 */
+.t th{font-size:13px;color:var(--dim);font-weight:500;padding:10px 16px}
+.t td{padding:11px 16px}
+.t tfoot td{border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}
+.dbar i{height:6px;border-radius:2px;opacity:.7}
+/* 시뮬레이션 비교 숫자 */
+.kprow .bigfig{font-size:24px!important}
+/* 종합 현황: 머리와 좌우 열도 가장자리에 붙임 */
+.bf-head{left:0;right:0;top:0;height:104px;border-radius:0;border:0;border-bottom:1px solid var(--line);background:#15181c;padding:0 32px}
+.bf-head h1{font-size:26px}
+.bf-col{top:104px;bottom:0!important;border-radius:0;border:0;background:#15181c;width:460px}
+.bf-left{left:0;border-right:1px solid var(--line)}
+.bf-right{right:0;border-left:1px solid var(--line)}
+.bf-big{font-size:36px}
+.bf-nav{background:none;border:0;padding:0;gap:2px}
+.bf-nav a{border-radius:0;padding:8px 12px;position:relative;font-size:14px}
+.bf-nav a:hover{background:none}
+.bf-nav a.on{background:none;font-weight:700}
+.bf-nav a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:2px;background:var(--text)}
+body.brief #attr{right:476px;bottom:8px}
+#maplegend{border-radius:8px}
+.bf-map{left:484px;top:124px}
+.pv{border:0;font-weight:600;padding:1px 7px;border-radius:4px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.pv.p-field,.pv.p-obs{color:#8FB4EA}
+.pv.p-est{color:#B3A9D9}
+.pv.p-plan,.pv.p-demo{color:var(--muted);background:rgba(255,255,255,.06)}
+.pv.p-none{color:var(--unk)}
+#attr{right:456px;bottom:10px;font-size:12px!important;color:var(--dim);background:rgba(17,20,23,.7)}
+.rq-tag{border:0;background:rgba(255,255,255,.06);border-radius:4px}
