@@ -655,6 +655,37 @@ nav a.on::after{display:none}
 .brand .btx b{font-size:15px;line-height:19px}
 .brand .bsub{font-size:12.5px;line-height:17px;color:var(--dim);white-space:nowrap;letter-spacing:-.01em}
 .bf-poc{display:inline-block;font-size:14px;line-height:20px;padding:0 8px;margin-right:10px;border:1px solid var(--line2);border-radius:6px;color:var(--muted);vertical-align:1px}
+/* 분석 신청 */
+.rq{display:flex;gap:16px;flex:1;min-height:0}
+.rq-form{flex:1;min-width:0;padding:8px 28px 0;display:flex;flex-direction:column;overflow:auto}
+.rq-sec{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--line2)}
+.rq-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--chip);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted)}
+.rq-body{flex:1;min-width:0}
+.rq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:14px}.rq-grid .span2{grid-column:1/3}
+.rq-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin-top:14px}
+.rq-grid label,.rq-grid3 label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.rq-in{display:flex;align-items:center;gap:8px}.rq-in input{flex:1;min-width:0}.rq-in em{font-style:normal;font-size:14px;color:var(--dim);white-space:nowrap}
+.rq-in input[readonly]{opacity:.75}
+.rq-note{font-size:14px;line-height:1.6;color:var(--dim);margin-top:10px}
+.rq-robots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rq-rb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--chip);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.rq-rb b{font-size:15px}.rq-rb small{font-size:14px;color:var(--muted)}.rq-rb:hover{border-color:var(--line)}
+.rq-rb.on{border-color:var(--text);background:var(--hover)}
+.rq-tag{font-size:14px;line-height:20px;padding:0 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted)}
+.rq-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0 22px;margin-top:auto}.rq-foot .rq-note{margin:0}
+.rq-side{width:440px;flex:none;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.rq-card{padding:20px 24px}
+.rq-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.rq-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;column-gap:10px;font-size:14px}
+.rq-steps li::before{content:counter(s);grid-row:1/3;width:22px;height:22px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:1px}
+.rq-steps b{font-size:14.5px}.rq-steps span{color:var(--dim);line-height:1.5}
+.rq-recent{display:grid;gap:8px;margin-top:12px}
+.rq-ri{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--chip);color:var(--text);font:inherit;cursor:pointer}
+.rq-ri span,.rq-ri small{font-size:14px;color:var(--muted)}.rq-ri:hover{background:var(--hover)}
+/* 자치구 현황 막대 */
+.dbar{position:relative;display:flex;align-items:center;gap:10px;min-width:260px}.dbar i{display:block;height:8px;border-radius:4px;background:var(--ok);opacity:.85}.dbar span{font-size:14px;font-family:inherit;color:var(--text);white-space:nowrap}
+.cp-req{display:flex;flex-wrap:wrap;gap:2px 8px;margin:-4px 0 14px;padding:9px 12px;border-radius:10px;background:var(--chip);border:1px solid var(--line2);font-size:14px;line-height:20px;color:var(--muted)}
+.cp-req span{white-space:nowrap}.cp-req .mono{color:var(--text)}
 </style></head><body data-theme="dark">
 <div id="fit"><div id="stage"><div id="lmap"></div><div id="map"></div><div id="page"></div><div id="boot"></div>
 <header id="top"><div class="brand" id="brand"><span class="bmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 4.8v4" stroke="#c3ccd8" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="4.2" r="2.1" fill="#FF8A3D"/><rect x="2.5" y="14" width="3" height="7" rx="1.5" fill="#8a96a6"/><rect x="26.5" y="14" width="3" height="7" rx="1.5" fill="#8a96a6"/><rect x="5" y="8.5" width="22" height="18" rx="6.5" fill="#EEF2F6"/><rect x="8" y="12" width="16" height="9.5" rx="4" fill="#1b2533"/><circle cx="12.6" cy="16.6" r="1.9" fill="#5AC8FA"/><circle cx="19.4" cy="16.6" r="1.9" fill="#5AC8FA"/><path d="M13.8 23.4h4.4" stroke="#8a96a6" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="btx"><b>로봇운행 적합지역 분석</b><small class="bsub" title="서울형 빅데이터 표준분석모델 신규 제안 서비스 · PoC">서울형 빅데이터 표준분석모델 신규 제안 · PoC</small></span></div><nav id="navs"></nav>
@@ -1589,7 +1620,7 @@ function newReportModal(){const am=S._repMods||[];
 }
 function focusSec(f,mono){
   const mix=f.mix||{},tot=(mix.real||0)+(mix.est||0)+(mix.demo||0)||1;
-  return `<h2>선택 후보지 상세 · ${f.key} ${esc(f.name)} <small>${SST[f.status]}</small></h2>
+  return `<h2>Ⅱ. 중점 검토 후보지 · ${f.key} ${esc(f.name)} <small>${SST[f.status]}</small></h2>
    <div class="grid4"><div><small>현재 조건 충족 연장</small><b>${km2(f.conf)}km</b></div><div><small>추가 충족 시 예상</small><b>${km2(f.max)}km</b></div><div><small>구간 수(충족/미확인)</small><b>${f.n} (${f.okN}/${f.unkN})</b></div><div><small>가장자리 제약 구간</small><b>${f.edgeN}개</b></div></div>
    <p style="margin-top:10px;line-height:1.7;color:#51627A">충족 판정 근거(연장 기준): 확보·현장 ${Math.round((mix.real||0)/tot*100)}% · 추정 ${Math.round((mix.est||0)/tot*100)}% · 샘플 ${Math.round((mix.demo||0)/tot*100)}%</p>
    <h3 style="margin-top:14px;font-size:15px">현장조사 필요 구간 (${f.survey.length}개${f.survey.length>=40?' 이상':''})</h3><table><thead><tr><th>구간</th><th>비어 있는 값</th><th style="text-align:right">연장</th><th style="text-align:right">충족 확인 시 증가</th><th>우선</th></tr></thead><tbody>${f.survey.map(v=>`<tr><td style="${mono}"><b>${v.id}</b></td><td>${esc(v.miss||'—')}</td><td style="text-align:right;${mono}">${v.len}m</td><td style="text-align:right;${mono}">${v.gain?'+'+km2(v.gain)+'km':'—'}</td><td>${v.need?'우선 조사':''}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#51627A">없음</td></tr>'}</tbody></table>
@@ -1599,26 +1630,27 @@ function pgReport(id){
   const s=r.snap,c=s.crit,mono="font-family:'JetBrains Mono',monospace",tot=s.tm.real+s.tm.est+s.tm.demo||1;
   const g=s.sites.filter(x=>x.status==='go').length;
   const srcRow=k=>{const m=s.src[k];return `<tr><td>${KN[k]}</td>${['field','obs','est','demo','none'].map(x=>`<td style="text-align:right;${mono}">${m[x]||'—'}</td>`).join('')}</tr>`};
-  const doc=`<div class="paper"><div style="display:flex;justify-content:space-between;color:#51627A;font-size:14px"><span>${r.id} · 표준분석모델 신규 제안 PoC 시연 보고서</span><span>${s.mode[0]} · ${s.mode[1]}</span></div>
+  const doc=`<div class="paper"><div style="display:flex;justify-content:space-between;color:#51627A;font-size:14px"><span>${r.id} · 로봇운행 적합지역 검토보고 · 표준분석모델 신규 제안 PoC</span><span>${s.mode[0]} · ${s.mode[1]}</span></div>
    <h1 style="margin-top:22px">${esc(r.title)}</h1><div class="meta" style="margin-top:12px;flex-wrap:wrap"><span>작성일 ${r.date}</span><span>작성 ${r.by}</span><span>대상 ${esc(s.ds)} ${s.n.toLocaleString()}개 구간</span></div>
    ${s.tm.demo>0?`<div style="border:1.5px dashed #B45309;color:#7C3A00;border-radius:6px;padding:10px 14px;margin:6px 0 4px;line-height:1.6">데모 데이터 활용 보고서입니다. 충족 판정 중 <b>${Math.round(s.tm.demo/tot*100)}%(연장 기준)</b>는 보도 폭·단차·장애물 샘플 데이터(또는 개선 계획값)에 기댄 결과로, 실제 서울시 운행 적합성 조사 결과가 아닙니다. 실제 구축 시 샘플 데이터는 확보 데이터와 현장 실측으로 대체합니다.</div>`:''}
-   <h2>개요</h2><table><tbody>
+   <h2>Ⅰ. 검토 개요</h2><table><tbody>
+    ${r.req?`<tr><th style="width:160px">검토 배경</th><td>${esc(purposeOf(r.req.purpose).bg)}</td></tr><tr><th>신청</th><td>${esc(r.req.org)} · ${esc(purposeOf(r.req.purpose).n)} · 신청 번호 ${r.req.id}</td></tr>`:''}
     <tr><th style="width:160px">분석 목적</th><td>로봇 실증·도입 대상지 검토를 위한 물리적 운행환경(폭·경사·단차·장애물) 사전 분석. 행정 의사결정의 기초자료이며, 실제 운행 가능 여부나 안전성을 확정하지 않음</td></tr>
     <tr><th>분석 대상지역</th><td>${esc(s.ds)}${s.scopeNote?' — '+esc(s.scopeNote):''} · ${s.n.toLocaleString()}개 구간</td></tr>
-    <tr><th>로봇 운행조건</th><td>${esc(s.critName)} · 최소 연결망 ${(s.minLen/1000).toFixed(1)}km <span style="color:#51627A">(시연용 가정조건 — 특정 로봇 제원 아님)</span></td></tr>
+    <tr><th>로봇 운행조건</th><td>${r.req?esc(robotOf(r.req.robot).n)+' ('+esc(robotOf(r.req.robot).tag)+') · ':''}${esc(s.critName)} · 최소 연결망 ${(s.minLen/1000).toFixed(1)}km <span style="color:#51627A">${r.req&&r.req.robot==='custom'?'(사용자 입력)':'(시연용 가정·참고 조건 — 특정 로봇의 확인된 제원 아님)'}</span></td></tr>
     <tr><th>주요 결과</th><td>조건 충족 후보지 ${g}곳 · 추가 확인 필요 ${s.sites.length-g}곳 · 충족 ${s.cnt.ok} / 제약 ${s.cnt.bad} / 미확인 ${s.cnt.unk}구간</td></tr></tbody></table>
    ${s.focusSite?focusSec(s.focusSite,mono):''}
-   <h2>1. 실증 후보지 <small>${s.sites.length>30?'상위 30곳 표시 · ':''}최소 연결망 규모 ${(s.minLen/1000).toFixed(1)}km · 정렬: 현재 조건 충족 연장 순(물리적 운행환경 기준)</small></h2>
+   <h2>Ⅲ. 실증 후보지 목록 <small>${s.sites.length>30?'상위 30곳 표시 · ':''}최소 연결망 규모 ${(s.minLen/1000).toFixed(1)}km · 정렬: 현재 조건 충족 연장 순(물리적 운행환경 기준)</small></h2>
    <p style="line-height:1.8;margin-bottom:12px">조건 충족 후보지 <b>${g}곳</b>, 추가 확인 필요 후보지 <b>${s.sites.length-g}곳</b>입니다. 추가 확인 필요 후보지는 ‘우선 조사’ 구간이 충족으로 확인되면 조건 충족 후보지가 될 수 있습니다. 후보지 이름은 위치를 바탕으로 자동 생성했습니다.</p>
    <table><thead><tr><th>후보지</th><th>위치(자동 명칭)</th><th>판정</th><th style="text-align:right">현재 조건 충족 연장</th><th style="text-align:right">추가 조건 충족 시 예상 연장</th><th>우선 조사</th><th>값 근거</th></tr></thead><tbody>${s.sites.slice(0,30).map(x=>`<tr style="${x.focus?'background:#F3F6FA':''}"><td><b>${x.key}</b></td><td>${esc(x.name)}</td><td><span class="st ${SCOL[x.status]}">${SST[x.status]}</span></td><td style="text-align:right;${mono}">${km2(x.conf)}km</td><td style="text-align:right;${mono}">${km2(x.max)}km</td><td>${x.need.length?x.need.join(', '):'—'}</td><td>${mk(x)}</td></tr>`).join('')||'<tr><td colspan="7" style="color:#51627A">기준을 만족하는 후보지가 없습니다</td></tr>'}</tbody></table>
-   <h2>2. 구간 판정 요약 <small>${esc(s.critName)}</small></h2><div class="grid4"><div><small>충족</small><b>${s.cnt.ok}구간</b></div><div><small>제약</small><b>${s.cnt.bad}구간</b></div><div><small>미확인</small><b>${s.cnt.unk}구간</b></div><div><small>충족 구간 총연장</small><b>${kmf(s.km)}km</b></div></div>
+   <h2>Ⅳ. 구간 판정 요약 <small>${esc(s.critName)}</small></h2><div class="grid4"><div><small>충족</small><b>${s.cnt.ok}구간</b></div><div><small>제약</small><b>${s.cnt.bad}구간</b></div><div><small>미확인</small><b>${s.cnt.unk}구간</b></div><div><small>충족 구간 총연장</small><b>${kmf(s.km)}km</b></div></div>
    <p style="margin-top:12px;line-height:1.8">폭 ${c.w.toFixed(1)}m 이상, 경사 ${c.s.toFixed(1)}% 이하, 단차 ${c.d.toFixed(1)}cm 이하, 장애물 없음으로 판정했습니다. 충족 구간은 ${s.comps}개 연결망으로 나뉘며, 가장 큰 연결망의 총연장은 ${kmf(s.largest)}km입니다. 연결망 총연장은 이어진 구간 길이의 합이며, 한 번에 이어서 달릴 수 있는 거리가 아닙니다.</p>
-   ${s.before?`<h2>3. 시설 개선 가정 <small>${s.mods.map(m=>SCEN.find(x=>x.key===m).name).join(' · ')} (가정 적용)</small></h2><div class="grid4"><div><small>충족 구간</small><b>${s.before.cnt.ok} → ${s.cnt.ok}</b></div><div><small>충족 구간 총연장</small><b>${kmf(s.before.km)} → ${kmf(s.km)}km</b></div><div><small>최대 연결망 총연장</small><b>${kmf(s.before.largest)} → ${kmf(s.largest)}km</b></div><div><small>연결망 수</small><b>${s.before.comps} → ${s.comps}</b></div></div><p style="margin-top:10px;color:#51627A;line-height:1.7">시설 개선을 가정한 충족 예상 결과이며, 같은 데이터·같은 운행조건으로 계산했습니다. 계획값이 들어간 충족 구간 ${s.plan}개는 실제 확인값이 아닙니다. 공사 가능 여부와 비용은 포함하지 않았습니다.</p>`:`<h2>3. 시설 개선 가정</h2><p style="color:#51627A">개선 가정 없이 현재 상태로 분석했습니다.</p>`}
-   <h2>4. 제약·미확인 구간 <small>${s.nonOk}개${s.nonOk>s.rows.length?' 중 '+s.rows.length+'개 표시':''}</small></h2><table><thead><tr><th>구간</th><th>판정</th><th>사유</th><th style="text-align:right">연장</th></tr></thead><tbody>${s.rows.map(x=>`<tr><td style="${mono}"><b>${x.id}</b></td><td><span class="st ${x.st}">${ST[x.st]}</span></td><td>${esc(x.reason)}</td><td style="text-align:right;${mono}">${x.len}m</td></tr>`).join('')||'<tr><td colspan="4" style="color:#51627A">해당 구간 없음</td></tr>'}</tbody></table>
-   <h2>5. 현장조사 대상 <small>미확인 값이 있어 판정을 보류한 후보지 내 구간</small></h2><p style="line-height:1.8">후보지 안 미확인 구간 ${s.sites.reduce((t,x)=>t+(x.unkN||0),0)||'—'}개 중 ‘우선 조사’(충족 확인 시 후보 조건을 넘는 구간)는 ${s.sites.reduce((t,x)=>t+x.need.length,0)}개입니다. 구간별 목록은 현장 확인 목록 화면에서 CSV로 내려받을 수 있습니다. 공개 데이터가 없는 단차·장애물과 샘플 값으로 판정된 폭은 현장 실측으로 대체해야 합니다.</p>
-   <h2>6. 데이터 근거와 한계</h2><table><thead><tr><th>항목 (구간 수)</th><th style="text-align:right">현장 실측</th><th style="text-align:right">확보</th><th style="text-align:right">추정</th><th style="text-align:right">샘플</th><th style="text-align:right">미확인</th></tr></thead><tbody>${['w','s','d','o'].map(srcRow).join('')}</tbody></table>
+   ${s.before?`<h2>Ⅴ. 시설 개선 가정 <small>${s.mods.map(m=>SCEN.find(x=>x.key===m).name).join(' · ')} (가정 적용)</small></h2><div class="grid4"><div><small>충족 구간</small><b>${s.before.cnt.ok} → ${s.cnt.ok}</b></div><div><small>충족 구간 총연장</small><b>${kmf(s.before.km)} → ${kmf(s.km)}km</b></div><div><small>최대 연결망 총연장</small><b>${kmf(s.before.largest)} → ${kmf(s.largest)}km</b></div><div><small>연결망 수</small><b>${s.before.comps} → ${s.comps}</b></div></div><p style="margin-top:10px;color:#51627A;line-height:1.7">시설 개선을 가정한 충족 예상 결과이며, 같은 데이터·같은 운행조건으로 계산했습니다. 계획값이 들어간 충족 구간 ${s.plan}개는 실제 확인값이 아닙니다. 공사 가능 여부와 비용은 포함하지 않았습니다.</p>`:`<h2>Ⅴ. 시설 개선 가정</h2><p style="color:#51627A">개선 가정 없이 현재 상태로 분석했습니다.</p>`}
+   <h2>Ⅵ. 제약·미확인 구간 <small>${s.nonOk}개${s.nonOk>s.rows.length?' 중 '+s.rows.length+'개 표시':''}</small></h2><table><thead><tr><th>구간</th><th>판정</th><th>사유</th><th style="text-align:right">연장</th></tr></thead><tbody>${s.rows.map(x=>`<tr><td style="${mono}"><b>${x.id}</b></td><td><span class="st ${x.st}">${ST[x.st]}</span></td><td>${esc(x.reason)}</td><td style="text-align:right;${mono}">${x.len}m</td></tr>`).join('')||'<tr><td colspan="4" style="color:#51627A">해당 구간 없음</td></tr>'}</tbody></table>
+   <h2>Ⅶ. 현장조사 대상 <small>미확인 값이 있어 판정을 보류한 후보지 내 구간</small></h2><p style="line-height:1.8">후보지 안 미확인 구간 ${s.sites.reduce((t,x)=>t+(x.unkN||0),0)||'—'}개 중 ‘우선 조사’(충족 확인 시 후보 조건을 넘는 구간)는 ${s.sites.reduce((t,x)=>t+x.need.length,0)}개입니다. 구간별 목록은 현장 확인 목록 화면에서 CSV로 내려받을 수 있습니다. 공개 데이터가 없는 단차·장애물과 샘플 값으로 판정된 폭은 현장 실측으로 대체해야 합니다.</p>
+   <h2>Ⅷ. 데이터 근거와 한계</h2><table><thead><tr><th>항목 (구간 수)</th><th style="text-align:right">현장 실측</th><th style="text-align:right">확보</th><th style="text-align:right">추정</th><th style="text-align:right">샘플</th><th style="text-align:right">미확인</th></tr></thead><tbody>${['w','s','d','o'].map(srcRow).join('')}</tbody></table>
    <ul style="font-size:14px;margin-top:12px"><li>구간 위치: ${s.dsKind==='demo'?'가상 격자(시연용)':'OpenStreetMap 보행 선형 또는 업로드 파일 — 도로 부속 보도는 차도 중심선으로 근사'}</li><li>대상 공간: ${s.space||'보도'} (계단·실내 및 제외한 유형 ${s.excl||0}개 구간은 분석에서 뺐습니다)</li><li>구간 연결은 공간정보상 노드 기준이며, 횡단시설 등 실제 통행 가능 여부는 현장 확인이 필요합니다.</li><li>경사 추정값은 구간 양끝 고도차로 계산한 평균이며, 구간 안의 최대 경사는 실측이 필요합니다.</li><li>값이 없는 항목은 통과로 보지 않고 미확인으로 처리했습니다.</li><li>본 분석은 물리적 공간조건 기반 사전 적합성 검토이며, <b>최종 운행 여부는 안전성·법적 요건과 현장 실증으로 결정</b>합니다.</li><li>노면 결빙·적설, 보행 혼잡, 로봇 주행 성능, 운행안전인증, 법적 운행허가는 분석하지 않았습니다.</li></ul>
-   <h2>7. 후속 검토사항</h2><ol style="line-height:1.9;font-size:14px;margin-left:18px"><li>도입 예정 로봇의 실제 제원(최소 통행 폭·등판 경사·극복 단차)을 확보해 운행조건을 다시 설정</li><li>우선 조사 구간의 폭·단차·장애물 현장 실측 후 결과 반영(CSV 업로드)</li><li>후보지 가장자리 제약 구간의 시설 개선 필요성과 소관 부서 협의</li><li>공공 보행 데이터(보도 폭·지장물 등) 확보 가능성 검토 및 샘플 데이터 대체</li><li>선정 후보지에서 실제 로봇 실증(안전성·운행 성능)을 통한 최종 확인</li></ol></div>`;
+   <h2>Ⅸ. 조치 계획(후속 검토)</h2><ol style="line-height:1.9;font-size:14px;margin-left:18px"><li>도입 예정 로봇의 실제 제원(최소 통행 폭·등판 경사·극복 단차)을 확보해 운행조건을 다시 설정</li><li>우선 조사 구간의 폭·단차·장애물 현장 실측 후 결과 반영(CSV 업로드)</li><li>후보지 가장자리 제약 구간의 시설 개선 필요성과 소관 부서 협의</li><li>공공 보행 데이터(보도 폭·지장물 등) 확보 가능성 검토 및 샘플 데이터 대체</li><li>선정 후보지에서 실제 로봇 실증(안전성·운행 성능)을 통한 최종 확인</li></ol></div>`;
   return shell([['운행 적합성 분석','#/sites'],['보고서']],esc(r.title),`${r.date} 작성 시점의 결과입니다. 이후 조건이나 조사값이 바뀌어도 이 보고서는 바뀌지 않습니다.`,`<button class="btn" data-go="#/sites">분석으로 돌아가기</button><button class="btn solid" data-act="print">PDF로 저장 (인쇄)</button>`,`<div class="scroll" style="flex:1;padding:0 0 24px">${doc}</div>`);
 }
 /* ---- states ---- */
@@ -1797,7 +1829,7 @@ function areaOptions(){const sc=S.scope;
   return `${!real?'<option value="" selected>분석 지역 선택</option>':''}${ak.startsWith('view:')?'<option value="" selected>지도 범위 (직접 지정)</option>':''}${GU.map(([n])=>`<option value="gu:${n}" ${real&&ak==='gu:'+n?'selected':''}>${n}</option>`).join('')}`}
 function condPanel(){
   return `<aside class="panel" id="left">
-   <div class="cp-h">분석 조건</div>
+   <div class="cp-h">분석 조건</div>${S.req?`<div class="cp-req"><span class="mono">${S.req.id}</span><span>${esc(S.req.org)} · ${esc(purposeOf(S.req.purpose).n)}</span><span>${esc(robotOf(S.req.robot).n)} (${esc(robotOf(S.req.robot).tag)})</span></div>`:`<div class="cp-req"><span>신청 없이 직접 분석 중</span><a class="lnk" data-go="#/request">분석 신청</a></div>`}
    <div class="cp-g"><div class="cp-l">분석 지역</div>
      <select class="field" data-sel="area" id="cpArea" aria-label="분석 지역">${areaOptions()}</select>
      <button class="btn sm cp-wide" data-act="viewArea" title="지금 지도에 보이는 사각형 범위만 분석합니다">지금 보이는 지도 범위만 분석</button>
@@ -1921,6 +1953,106 @@ function searchBind(){const inp=$('#msq');if(!inp)return;
 let PPIN=null;function placePin(r){PPIN&&PPIN.remove();const el=document.createElement('div');el.className='ppin';el.innerHTML=`<span>${esc(r.n)}</span><i></i>`;
   el.addEventListener('click',e=>{e.stopPropagation();PPIN&&PPIN.remove();PPIN=null});PPIN=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(r.c).addTo(LM)}
 
+/* ============ 서울시 표준분석모델 업무 흐름: 분석 신청 · 자치구 현황 · 분석 이력 ============ */
+/* 로봇 유형 프리셋. 실제 제원이 공개되지 않은 로봇은 '시연 가정값'으로 표기한다. */
+const ROBOTS=[
+  {k:'snow',n:'제설로봇',tag:'시연 가정값',w:1.2,s:5,d:2,
+   note:'서울시설공단·한양대 공동개발 중인 반자율주행 제설로봇을 염두에 둔 가정값입니다. 실제 제원은 공개되지 않았으며, 확보되면 교체합니다.'},
+  {k:'cert',n:'실외이동로봇 인증 시험 기준',tag:'참고값',w:1.0,s:8.7,d:3,
+   note:'실외이동로봇 운행안전인증 시험항목 중 경사 5°(약 8.7%) 등판, 단차 30mm 통과를 참고했습니다. 통행 폭은 인증 기준이 없어 1.0m로 가정했습니다.'},
+  {k:'custom',n:'직접 입력',tag:'사용자 입력',w:null,s:null,d:null,note:'도입 예정 로봇의 제원을 직접 입력합니다.'}];
+const PURPOSES=[
+  {k:'pilot',n:'로봇 실증 대상지 검토',bg:'로봇 실증사업 추진에 앞서, 실증 후보 공간의 물리적 운행환경(폭·경사·단차·장애물)을 사전 검토하기 위함'},
+  {k:'fix',n:'보행환경 개선 우선순위 검토',bg:'로봇 운행을 가로막는 보행공간 제약 구간을 찾아 시설 개선 우선순위를 검토하기 위함'},
+  {k:'expand',n:'로봇 서비스 확대 지역 검토',bg:'로봇 서비스를 확대할 수 있는 지역을 서울시·자치구 단위로 비교 검토하기 위함'}];
+const REQ_ORGS=()=>['서울특별시 (본청)','서울시설공단'].concat(GU.map(g=>g[0]));
+const REQ_AREAS=()=>[['corr:cgc','청계천 산책로 일대','서울시설공단 AI 제설로봇 실증 검토 현장 중 하나'],['scope:all','서울특별시 전체','25개 자치구']].concat(GU.map(g=>['gu:'+g[0],g[0],'자치구 행정구역']));
+S.reqs=[];try{S.reqs=JSON.parse(localStorage.getItem('re-reqs')||'[]')}catch(e){}
+try{const rp=JSON.parse(localStorage.getItem('re-reports')||'[]');if(Array.isArray(rp)&&rp.length&&!S.reports.length)S.reports=rp}catch(e){}
+function saveReports(){try{localStorage.setItem('re-reports',JSON.stringify(S.reports.slice(0,30)))}catch(e){}}
+S.reqDraft=S.reqDraft||{org:'서울특별시 (본청)',purpose:'pilot',area:'corr:cgc',robot:'snow',w:1.2,s:5,d:2,minLen:800,by:''};
+function saveReqs(){try{localStorage.setItem('re-reqs',JSON.stringify(S.reqs.slice(0,50)))}catch(e){}}
+const purposeOf=k=>PURPOSES.find(p=>p.k===k)||PURPOSES[0];
+const robotOf=k=>ROBOTS.find(r=>r.k===k)||ROBOTS[0];
+
+function pgRequest(){
+  const d=S.reqDraft,rb=robotOf(d.robot),areas=REQ_AREAS(),cur=S.req;
+  const sel=(id,opts,v)=>`<select class="field" id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  const num=(id,v,u,st,lab)=>`<label class="rq-num"><span>${lab}</span><span class="rq-in"><input class="field" id="${id}" type="number" step="${st}" value="${v??''}" ${d.robot==='custom'?'':'readonly'}><em>${u}</em></span></label>`;
+  return shell([['분석 신청']],'로봇운행 적합지역 분석 신청',
+   '분석 대상지와 로봇 운행조건을 정하면 공개 공간정보로 운행 적합 후보지·제약 구간·현장조사 대상을 바로 산출합니다. 결과는 분석 이력에 남고 검토 보고서로 내려받을 수 있습니다.',
+   `<button class="btn" data-go="#/history">분석 이력</button>`,
+   `<div class="rq">
+    <div class="blk rq-form">
+     <div class="rq-sec"><div class="rq-n">1</div><div class="rq-body"><div class="h2">신청 정보</div>
+      <div class="rq-grid"><label><span>신청 기관</span>${sel('rqOrg',REQ_ORGS().map(o=>[o,o]),d.org)}</label>
+       <label><span>분석 목적</span>${sel('rqPur',PURPOSES.map(p=>[p.k,p.n]),d.purpose)}</label></div></div></div>
+     <div class="rq-sec"><div class="rq-n">2</div><div class="rq-body"><div class="h2">분석 대상지</div>
+      <div class="rq-grid"><label class="span2"><span>대상 지역</span>${sel('rqArea',areas.map(a=>[a[0],a[1]]),d.area)}</label></div>
+      <p class="rq-note" id="rqAreaNote">${esc((areas.find(a=>a[0]===d.area)||areas[0])[2])}${d.area==='corr:cgc'?' · 하천 중심선에서 25m 이내 보행 구간(OpenStreetMap)':''}</p></div></div>
+     <div class="rq-sec"><div class="rq-n">3</div><div class="rq-body"><div class="h2">로봇 운행조건</div>
+      <div class="rq-robots">${ROBOTS.map(r=>`<button class="rq-rb ${r.k===d.robot?'on':''}" data-act="rqRobot" data-arg="${r.k}"><b>${r.n}</b><span class="rq-tag">${r.tag}</span><small>${r.w!=null?`폭 ${r.w.toFixed(1)}m · 경사 ${r.s}% · 단차 ${r.d}cm`:'제원 직접 입력'}</small></button>`).join('')}</div>
+      <div class="rq-grid3">${num('rqW',d.w,'m 이상','0.1','최소 통행 폭')}${num('rqS',d.s,'% 이하','0.1','최대 허용 경사')}${num('rqD',d.d,'cm 이하','0.1','최대 허용 단차')}</div>
+      <p class="rq-note">${esc(rb.note)} 장애물은 '없음'일 때만 통과합니다.</p>
+      <div class="rq-grid"><label><span>후보지 최소 연결망 규모</span>${sel('rqLen',[['500','0.5km'],['800','0.8km'],['1000','1.0km'],['1500','1.5km']],String(d.minLen))}</label></div></div></div>
+     <div class="rq-foot"><span class="rq-note">공개 공간정보와 시연용 샘플값으로 계산합니다. 실제 운행 가능 여부·안전성은 판정하지 않습니다.</span><button class="btn solid" data-act="runReq">분석 실행</button></div>
+    </div>
+    <div class="rq-side">
+     <div class="blk rq-card"><div class="h2">이 분석모델이 하는 일</div>
+      <ol class="rq-steps"><li><b>운행 적합 후보지 산출</b><span>조건을 충족하는 보행 구간이 일정 규모 이상 이어진 곳</span></li><li><b>운행 제약 원인 확인</b><span>폭 부족·경사 초과·단차·장애물·미확인 구간과 값의 근거</span></li><li><b>현장조사 대상 선정·반영</b><span>판정을 바꿀 수 있는 미확인 구간부터 조사, 실측값 업로드</span></li><li><b>개선 효과 추정·보고서</b><span>시설 개선 가정 시 변화 추정, 검토보고서 출력</span></li></ol></div>
+     <div class="blk rq-card"><div class="h2">최근 분석 <a class="lnk" data-go="#/history">전체 보기</a></div>
+      ${S.reqs.length?`<div class="rq-recent">${S.reqs.slice(0,4).map(r=>`<button class="rq-ri" data-act="openReq" data-arg="${r.id}"><b>${esc(r.areaName)}</b><span>${esc(r.org)} · ${esc(purposeOf(r.purpose).n)}</span><small>${r.at} · 조건 충족 ${r.go}곳 · 추가 확인 ${r.cond}곳</small></button>`).join('')}</div>`:'<p class="rq-note" style="margin-top:10px">아직 실행한 분석이 없습니다.</p>'}</div>
+     ${cur?`<div class="blk rq-card"><div class="h2">현재 결과</div><p class="rq-note" style="margin-top:8px">${esc(cur.areaName)} · ${esc(robotOf(cur.robot).n)}</p><div class="btns" style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-go="#/sites">후보지 보기</button><button class="btn sm" data-go="#/brief">종합 현황</button></div></div>`:''}
+    </div></div>`)}
+function rqRead(){const d=S.reqDraft,v=id=>$('#'+id)?$('#'+id).value:null;
+  d.org=v('rqOrg')||d.org;d.purpose=v('rqPur')||d.purpose;d.area=v('rqArea')||d.area;d.minLen=+(v('rqLen')||d.minLen);
+  if(d.robot==='custom'){['w','s','d'].forEach(k=>{const x=parseFloat(v('rq'+k.toUpperCase()));if(!isNaN(x))d[k]=x})}}
+function rqRobot(k){rqRead();const d=S.reqDraft,r=robotOf(k);d.robot=k;if(r.w!=null){d.w=r.w;d.s=r.s;d.d=r.d}render()}
+function runReq(){rqRead();const d=S.reqDraft;
+  if([d.w,d.s,d.d].some(x=>x==null||isNaN(x)||x<0)){toast('운행조건을 모두 숫자로 입력해 주세요');return}
+  S.w=Math.round(d.w*10)/10;S.s=Math.round(d.s*10)/10;S.d=Math.round(d.d*10)/10;S.minLen=d.minLen;S.site=null;S._noSite=false;
+  const an=(REQ_AREAS().find(a=>a[0]===d.area)||[])[1]||d.area;
+  ACT.area(d.area);
+  setTimeout(()=>{refreshSL();const go=SL.sites.filter(s=>s.status==='go').length,cond=SL.sites.length-go;
+    const n=S.reqs.length+1,id='REQ-'+today.replace(/\./g,'')+'-'+String(n).padStart(3,'0');
+    const r={id,at:today+' '+new Date().toTimeString().slice(0,5),org:d.org,purpose:d.purpose,area:d.area,areaName:an,robot:d.robot,crit:{w:S.w,s:S.s,d:S.d},minLen:S.minLen,go,cond,segs:SEGS.length,km:Math.round(SEGS.reduce((t,s)=>t+s.len,0)/100)/10,reports:[]};
+    S.reqs.unshift(r);S.req=r;saveReqs();toast(`분석을 실행했습니다 · 조건 충족 후보지 ${go}곳`);render()},60)}
+function openReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;S.reqDraft={...S.reqDraft,org:r.org,purpose:r.purpose,area:r.area,robot:r.robot,w:r.crit.w,s:r.crit.s,d:r.crit.d,minLen:r.minLen};
+  S.w=r.crit.w;S.s=r.crit.s;S.d=r.crit.d;S.minLen=r.minLen;S.req=r;S.site=null;ACT.area(r.area);if(route().p[0]!=='sites')location.hash='#/sites'}
+
+/* 자치구 현황: 같은 운행조건으로 서울 전체를 계산해 25개 구를 비교 */
+function districtStats(){
+  const keep=S.scope,keepSel=S.site;S.scope=null;applySpace();const c=compute(),sl=siteList();
+  const st={};GU.forEach(([n])=>st[n]={n,segs:0,km:0,ok:0,okKm:0,unk:0,bad:0,go:0,cond:0,demoKm:0,needs:0,wObs:0});
+  SEGS.forEach(s=>{const x=st[s.gu];if(!x)return;const r=c.res[s.id];x.segs++;x.km+=s.len;x[r.st]++;if(s.src&&s.src.w==='obs')x.wObs++;if(r.st==='ok'){x.okKm+=s.len;if(r.trust!=='field'&&r.trust!=='obs'&&r.trust!=='est')x.demoKm+=s.len}});
+  sl.sites.forEach(si=>{const g={};si.ids.forEach(i=>{const s=BYID[i];g[s.gu]=(g[s.gu]||0)+s.len});const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];if(!top||!st[top[0]])return;st[top[0]][si.status==='go'?'go':'cond']++;st[top[0]].needs+=si.need.length});
+  S.scope=keep;applySpace();S.site=keepSel;
+  return Object.values(st)}
+function pgDistricts(){
+  if(DS.key!=='seoul:all')return shell([['자치구 현황']],'자치구 현황','서울 전체 데이터를 불러온 뒤 사용할 수 있습니다.','','');
+  const L=districtStats().sort((a,b)=>b.okKm-a.okKm),mx=Math.max(...L.map(x=>x.okKm))||1,T=L.reduce((t,x)=>({go:t.go+x.go,cond:t.cond+x.cond,ok:t.ok+x.okKm,km:t.km+x.km}),{go:0,cond:0,ok:0,km:0});
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  return shell([['자치구 현황']],'자치구별 로봇 운행환경 현황',
+   `같은 운행조건(${condText()})과 최소 연결망 ${(S.minLen/1000).toFixed(1)}km로 25개 자치구를 비교합니다. 행을 누르면 해당 자치구로 분석합니다. ‘보도 폭 공개값 확보율’은 OpenStreetMap에 폭 정보가 있는 구간 비율로, 낮을수록 실측·자료 확보가 더 필요합니다(단차·장애물은 모든 구가 샘플값).`,
+   `<button class="btn" data-go="#/request">조건 바꿔 분석 신청</button>`,
+   `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+    <div class="blk" style="padding:18px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+     <div><div class="sub">조건 충족 후보지</div><div class="bigfig" style="font-size:30px;color:var(--ok)">${fmtN(T.go)}<span style="font-size:16px;color:var(--muted)">곳</span></div></div>
+     <div><div class="sub">추가 확인 필요</div><div class="bigfig" style="font-size:30px;color:var(--unk)">${fmtN(T.cond)}<span style="font-size:16px;color:var(--muted)">곳</span></div></div>
+     <div><div class="sub">충족 구간 총연장</div><div class="bigfig" style="font-size:30px">${kmf(T.ok)}<span style="font-size:16px;color:var(--muted)">km</span></div></div>
+     <div><div class="sub">분석 보행공간</div><div class="bigfig" style="font-size:30px">${kmf(T.km)}<span style="font-size:16px;color:var(--muted)">km · 25개 구</span></div></div></div>
+    <div class="blk scroll" style="flex:1;padding:6px 8px 14px"><table class="t dt"><thead><tr><th>자치구</th><th>충족 구간 연장</th><th style="text-align:right">조건 충족 후보지</th><th style="text-align:right">추가 확인 필요</th><th style="text-align:right">우선 조사 구간</th><th style="text-align:right">미확인 비율</th><th style="text-align:right">보도 폭 공개값 확보율</th><th style="text-align:right">분석 구간</th></tr></thead><tbody>
+     ${L.map(x=>`<tr class="click" data-act="area" data-arg="gu:${x.n}"><td><b>${x.n}</b></td><td><div class="dbar"><i style="width:${(x.okKm/mx*100).toFixed(1)}%"></i><span>${kmf(x.okKm)}km</span></div></td><td class="mono" style="text-align:right;color:var(--ok)">${x.go}</td><td class="mono" style="text-align:right;color:var(--unk)">${x.cond}</td><td class="mono" style="text-align:right">${fmtN(x.needs)}</td><td class="mono" style="text-align:right">${pct(x.unk,x.segs)}%</td><td class="mono" style="text-align:right">${pct(x.wObs,x.segs)}%</td><td class="mono" style="text-align:right">${fmtN(x.segs)}</td></tr>`).join('')}</tbody></table></div></div>`)}
+
+/* 분석 이력 */
+function pgHistory(){
+  const rows=S.reqs;
+  return shell([['분석 이력']],'분석 이력','실행한 분석과 만든 보고서입니다. 시연에서는 이 브라우저에만 저장되며, 실제 구축 시 기관 계정별로 서버에 보관합니다.',
+   `<button class="btn solid" data-go="#/request">새 분석 신청</button>`,
+   `<div class="blk scroll" style="flex:1;padding:6px 8px 14px">${rows.length?`<table class="t"><thead><tr><th>신청 번호</th><th>실행 일시</th><th>신청 기관</th><th>분석 목적</th><th>대상 지역</th><th>로봇 운행조건</th><th style="text-align:right">결과</th><th>보고서</th><th></th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td class="mono"><b>${r.id}</b></td><td class="mono">${r.at}</td><td>${esc(r.org)}</td><td>${esc(purposeOf(r.purpose).n)}</td><td>${esc(r.areaName)}</td><td>${esc(robotOf(r.robot).n)}<div class="sub">폭 ${r.crit.w.toFixed(1)}m · 경사 ${r.crit.s.toFixed(1)}% · 단차 ${r.crit.d.toFixed(1)}cm · ${(r.minLen/1000).toFixed(1)}km</div></td><td style="text-align:right;white-space:nowrap"><span style="color:var(--ok)">충족 ${r.go}</span> · <span style="color:var(--unk)">확인 ${r.cond}</span></td><td>${(r.reports||[]).filter(id=>allReports().some(x=>x.id===id)).map(id=>`<a class="lnk" data-go="#/report/${id}">${id}</a>`).join('<br>')||'<span class="sub">—</span>'}</td><td><button class="btn sm" data-act="openReq" data-arg="${r.id}">결과 열기</button></td></tr>`).join('')}</tbody></table>`
+    :`<div class="ph" style="margin:40px auto;max-width:520px;padding:40px;flex-direction:column;gap:12px"><b>아직 실행한 분석이 없습니다</b><button class="btn solid" data-go="#/request">분석 신청하기</button></div>`}</div>`)}
+
 /* ============ 후보지 상세 / 현장 확인 ============ */
 function edgeGain(si,b){const cur=SL.cur,pot=SEGS.filter(s=>cur.res[s.id].st!=='bad').map(s=>s.id).concat([b.id]);const c=components(pot).find(x=>x.ids.includes(b.id));return c?c.len-si.maxLen:0}
 function pgSiteDetail(rid){
@@ -2006,7 +2138,7 @@ function updBrief(){
   const tm=trustMix(cur.okIds,cur.res),tt=tm.real+tm.est+tm.demo||1,demoPct=Math.round(tm.demo/tt*100);
   const scope=scopeName();
   $('#bfTitle').innerHTML=`${esc(scope)}에서 운행조건을 충족하는 <em>후보지 ${fmtN(go.length)}곳</em>, <em class="u">추가 확인 필요 ${fmtN(cd.length)}곳</em>`;
-  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span>운행조건 ${condText(c)}(시연용 가정) · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
+  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span>${S.req?esc(robotOf(S.req.robot).n)+'('+esc(robotOf(S.req.robot).tag)+') · ':''}운행조건 ${condText(c)}${S.req?'':'(시연용 가정)'} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
   const ml=modeLabel();
   const bar=(k,l)=>`<div class="bf-bar"><span>${l}</span><i><u style="width:${Math.round(cur.rs[k]/Math.max(1,...Object.values(cur.rs))*100)}%"></u></i><b>${fmtN(cur.rs[k])}</b></div>`;
   $('#bfLeft').innerHTML=`
@@ -2040,7 +2172,7 @@ function bfAll(){S._bfFocus=false;$$('.bf-site').forEach(e=>e.classList.remove('
   if(!LM)return;const b=new maplibregl.LngLatBounds();SEGS.forEach(s=>s.geo.forEach(p=>b.extend([p[1],p[0]])));LM.fitBounds(b,{padding:{left:540,right:540,top:170,bottom:40},pitch:S.pitch,bearing:S.pitch?-20:0,duration:900})}
 
 /* ============ shell / router ============ */
-const NAV=[['brief','분석 요약','#/brief'],['fit','운행 적합성 분석','#/sites'],['scenarios','개선 시뮬레이션','#/scenarios']];
+const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행 적합성 분석','#/sites'],['districts','자치구 현황','#/districts'],['scenarios','개선 시뮬레이션','#/scenarios'],['history','분석 이력','#/history']];
 const GONE={compare:'#/analysis',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
 function route(){const h=(location.hash.slice(1)||'/sites').split('?');const p=h[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});const q=new URLSearchParams(h[1]||'');return {p,q}}
 function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=NAV.map(n=>`<a data-k="${n[0]}" data-t="${n[1]}" data-go="${n[2]}">${n[1]}</a>`).join('')+'<i class="nav-ind"></i>'}
@@ -2067,6 +2199,9 @@ function render(){
     case 'segment':h=pgSegment(p[1],q.get('tab'));break;
     case 'scenarios':h=pgScenarios();break;
     case 'report':h=pgReport(p[1]);break;
+    case 'request':h=pgRequest();break;
+    case 'districts':h=pgDistricts();break;
+    case 'history':h=pgHistory();break;
     default:h=notFound('화면');
   }
   const pgChanged=S._lastPg!==pg;S._lastPg=pg;
@@ -2119,10 +2254,11 @@ const ACT={
   survey:id=>surveyModal(id),surveySave:id=>surveySave(id),
   closeModal:()=>closeModal(),
   newReport:()=>{S._repMods=[];newReportModal()},
-  mkReport:()=>{const n=15+S.reports.length,id='RPT-2026-0'+String(n).padStart(2,'0');const pk=S.preset;
+  mkReport:()=>{const n=S.reports.length+1,id='RPT-'+today.replace(/\./g,'')+'-'+String(n).padStart(3,'0');const pk=S.preset;
     const r={id,title:$('#rTitle').value||'로봇 운행 적합지역 검토',date:today,by:'담당자(가상)'};
     r.snap=mkSnap({crit:crit(),critName:'운행조건 '+condText(),mods:S._repMods||[],minLen:S.minLen,date:today,focus:S.site});
-    S.reports.unshift(r);closeModal();location.hash='#/report/'+id;toast('보고서를 만들었습니다')},
+    if(S.req){r.req={id:S.req.id,org:S.req.org,purpose:S.req.purpose,robot:S.req.robot};(S.req.reports=S.req.reports||[]).push(id);saveReqs()}
+    S.reports.unshift(r);saveReports();closeModal();location.hash='#/report/'+id;toast('보고서를 만들었습니다')},
   print:()=>{try{window.print()}catch(e){toast('브라우저 인쇄 기능으로 PDF 저장을 선택해 주세요')}},
   toast:m=>toast(m),
   theme:k=>{S.theme=k;applyTheme();$('#pop').innerHTML=popHTML();const {p}=route();if(p[0]==='analysis')updAnalysis()},
@@ -2154,6 +2290,7 @@ const ACT={
   closePop:()=>$('#pop').classList.remove('on'),
   guide:()=>guideModal(),
   bfSite:rid=>bfFocus(rid),bfAll:()=>bfAll(),
+  rqRobot:k=>rqRobot(k),runReq:()=>runReq(),openReq:id=>openReq(id),
   nudge:a=>{const [k,d]=a.split(':'),st=CRIT_UI[k][4];setCrit(k,critVal(k)+(+d)*st)},
   resetCrit:()=>{S.w=DEFC.w;S.s=DEFC.s;S.d=DEFC.d;S.minLen=DEFC.minLen;updCond();recalc()},
   csvPick:()=>{const i=$('#csvIn');i&&i.click()}
@@ -2192,10 +2329,10 @@ async function boot(){
   const emb=embedded();
   if(emb.length){try{Object.entries(window.EMBED.surveyBy||{}).forEach(([k,v])=>{if(!S.surveyBy[k])S.surveyBy[k]=v})}catch(e){}
     S.areaKey=AREAS[S.areaKey]&&emb.some(o=>o.key===S.areaKey)?S.areaKey:window.EMBED.first||emb[0].key;if(window.EMBED.base)S.base=window.EMBED.base;
-    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash=window.EMBED.start==='brief'?'#/brief':'#/sites';render();initLeaflet();applyBase();fitData();return}
-  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/brief');S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();const tok=++S._loadTok;
+    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData();return}
+  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/request');S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();const tok=++S._loadTok;
     try{const ds=await loadSeoul((d,n)=>{if(tok===S._loadTok)pill(`<span class="spin sm"></span><b>서울 25개 구 데이터</b><span class="mono">${d}/${n}</span>`)});
-      if(tok===S._loadTok){pill(null);S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/brief';render();initLeaflet();applyBase();fitData()}
+      if(tok===S._loadTok){pill(null);S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData()}
       return}catch(e){pill(null);S.staticFailed=true;if(route().p[0]==='brief')render()}}
   const wantMap=S.view==='map';S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();
   if(wantMap)flow(S.areaKey,false,true);

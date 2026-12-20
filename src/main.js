@@ -1,5 +1,5 @@
 /* ============ shell / router ============ */
-const NAV=[['brief','분석 요약','#/brief'],['fit','운행 적합성 분석','#/sites'],['scenarios','개선 시뮬레이션','#/scenarios']];
+const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행 적합성 분석','#/sites'],['districts','자치구 현황','#/districts'],['scenarios','개선 시뮬레이션','#/scenarios'],['history','분석 이력','#/history']];
 const GONE={compare:'#/analysis',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
 function route(){const h=(location.hash.slice(1)||'/sites').split('?');const p=h[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});const q=new URLSearchParams(h[1]||'');return {p,q}}
 function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=NAV.map(n=>`<a data-k="${n[0]}" data-t="${n[1]}" data-go="${n[2]}">${n[1]}</a>`).join('')+'<i class="nav-ind"></i>'}
@@ -26,6 +26,9 @@ function render(){
     case 'segment':h=pgSegment(p[1],q.get('tab'));break;
     case 'scenarios':h=pgScenarios();break;
     case 'report':h=pgReport(p[1]);break;
+    case 'request':h=pgRequest();break;
+    case 'districts':h=pgDistricts();break;
+    case 'history':h=pgHistory();break;
     default:h=notFound('화면');
   }
   const pgChanged=S._lastPg!==pg;S._lastPg=pg;
@@ -78,10 +81,11 @@ const ACT={
   survey:id=>surveyModal(id),surveySave:id=>surveySave(id),
   closeModal:()=>closeModal(),
   newReport:()=>{S._repMods=[];newReportModal()},
-  mkReport:()=>{const n=15+S.reports.length,id='RPT-2026-0'+String(n).padStart(2,'0');const pk=S.preset;
+  mkReport:()=>{const n=S.reports.length+1,id='RPT-'+today.replace(/\./g,'')+'-'+String(n).padStart(3,'0');const pk=S.preset;
     const r={id,title:$('#rTitle').value||'로봇 운행 적합지역 검토',date:today,by:'담당자(가상)'};
     r.snap=mkSnap({crit:crit(),critName:'운행조건 '+condText(),mods:S._repMods||[],minLen:S.minLen,date:today,focus:S.site});
-    S.reports.unshift(r);closeModal();location.hash='#/report/'+id;toast('보고서를 만들었습니다')},
+    if(S.req){r.req={id:S.req.id,org:S.req.org,purpose:S.req.purpose,robot:S.req.robot};(S.req.reports=S.req.reports||[]).push(id);saveReqs()}
+    S.reports.unshift(r);saveReports();closeModal();location.hash='#/report/'+id;toast('보고서를 만들었습니다')},
   print:()=>{try{window.print()}catch(e){toast('브라우저 인쇄 기능으로 PDF 저장을 선택해 주세요')}},
   toast:m=>toast(m),
   theme:k=>{S.theme=k;applyTheme();$('#pop').innerHTML=popHTML();const {p}=route();if(p[0]==='analysis')updAnalysis()},
@@ -113,6 +117,7 @@ const ACT={
   closePop:()=>$('#pop').classList.remove('on'),
   guide:()=>guideModal(),
   bfSite:rid=>bfFocus(rid),bfAll:()=>bfAll(),
+  rqRobot:k=>rqRobot(k),runReq:()=>runReq(),openReq:id=>openReq(id),
   nudge:a=>{const [k,d]=a.split(':'),st=CRIT_UI[k][4];setCrit(k,critVal(k)+(+d)*st)},
   resetCrit:()=>{S.w=DEFC.w;S.s=DEFC.s;S.d=DEFC.d;S.minLen=DEFC.minLen;updCond();recalc()},
   csvPick:()=>{const i=$('#csvIn');i&&i.click()}
@@ -151,10 +156,10 @@ async function boot(){
   const emb=embedded();
   if(emb.length){try{Object.entries(window.EMBED.surveyBy||{}).forEach(([k,v])=>{if(!S.surveyBy[k])S.surveyBy[k]=v})}catch(e){}
     S.areaKey=AREAS[S.areaKey]&&emb.some(o=>o.key===S.areaKey)?S.areaKey:window.EMBED.first||emb[0].key;if(window.EMBED.base)S.base=window.EMBED.base;
-    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash=window.EMBED.start==='brief'?'#/brief':'#/sites';render();initLeaflet();applyBase();fitData();return}
-  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/brief');S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();const tok=++S._loadTok;
+    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData();return}
+  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/request');S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();const tok=++S._loadTok;
     try{const ds=await loadSeoul((d,n)=>{if(tok===S._loadTok)pill(`<span class="spin sm"></span><b>서울 25개 구 데이터</b><span class="mono">${d}/${n}</span>`)});
-      if(tok===S._loadTok){pill(null);S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/brief';render();initLeaflet();applyBase();fitData()}
+      if(tok===S._loadTok){pill(null);S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData()}
       return}catch(e){pill(null);S.staticFailed=true;if(route().p[0]==='brief')render()}}
   const wantMap=S.view==='map';S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();
   if(wantMap)flow(S.areaKey,false,true);

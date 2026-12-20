@@ -15,7 +15,7 @@ function areaOptions(){const sc=S.scope;
   return `${!real?'<option value="" selected>분석 지역 선택</option>':''}${ak.startsWith('view:')?'<option value="" selected>지도 범위 (직접 지정)</option>':''}${GU.map(([n])=>`<option value="gu:${n}" ${real&&ak==='gu:'+n?'selected':''}>${n}</option>`).join('')}`}
 function condPanel(){
   return `<aside class="panel" id="left">
-   <div class="cp-h">분석 조건</div>
+   <div class="cp-h">분석 조건</div>${S.req?`<div class="cp-req"><span class="mono">${S.req.id}</span><span>${esc(S.req.org)} · ${esc(purposeOf(S.req.purpose).n)}</span><span>${esc(robotOf(S.req.robot).n)} (${esc(robotOf(S.req.robot).tag)})</span></div>`:`<div class="cp-req"><span>신청 없이 직접 분석 중</span><a class="lnk" data-go="#/request">분석 신청</a></div>`}
    <div class="cp-g"><div class="cp-l">분석 지역</div>
      <select class="field" data-sel="area" id="cpArea" aria-label="분석 지역">${areaOptions()}</select>
      <button class="btn sm cp-wide" data-act="viewArea" title="지금 지도에 보이는 사각형 범위만 분석합니다">지금 보이는 지도 범위만 분석</button>

@@ -653,3 +653,34 @@ nav a.on::after{display:none}
 .brand .btx b{font-size:15px;line-height:19px}
 .brand .bsub{font-size:12.5px;line-height:17px;color:var(--dim);white-space:nowrap;letter-spacing:-.01em}
 .bf-poc{display:inline-block;font-size:14px;line-height:20px;padding:0 8px;margin-right:10px;border:1px solid var(--line2);border-radius:6px;color:var(--muted);vertical-align:1px}
+/* 분석 신청 */
+.rq{display:flex;gap:16px;flex:1;min-height:0}
+.rq-form{flex:1;min-width:0;padding:8px 28px 0;display:flex;flex-direction:column;overflow:auto}
+.rq-sec{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--line2)}
+.rq-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--chip);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted)}
+.rq-body{flex:1;min-width:0}
+.rq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:14px}.rq-grid .span2{grid-column:1/3}
+.rq-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin-top:14px}
+.rq-grid label,.rq-grid3 label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.rq-in{display:flex;align-items:center;gap:8px}.rq-in input{flex:1;min-width:0}.rq-in em{font-style:normal;font-size:14px;color:var(--dim);white-space:nowrap}
+.rq-in input[readonly]{opacity:.75}
+.rq-note{font-size:14px;line-height:1.6;color:var(--dim);margin-top:10px}
+.rq-robots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rq-rb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--chip);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.rq-rb b{font-size:15px}.rq-rb small{font-size:14px;color:var(--muted)}.rq-rb:hover{border-color:var(--line)}
+.rq-rb.on{border-color:var(--text);background:var(--hover)}
+.rq-tag{font-size:14px;line-height:20px;padding:0 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted)}
+.rq-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0 22px;margin-top:auto}.rq-foot .rq-note{margin:0}
+.rq-side{width:440px;flex:none;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.rq-card{padding:20px 24px}
+.rq-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.rq-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;column-gap:10px;font-size:14px}
+.rq-steps li::before{content:counter(s);grid-row:1/3;width:22px;height:22px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:1px}
+.rq-steps b{font-size:14.5px}.rq-steps span{color:var(--dim);line-height:1.5}
+.rq-recent{display:grid;gap:8px;margin-top:12px}
+.rq-ri{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--chip);color:var(--text);font:inherit;cursor:pointer}
+.rq-ri span,.rq-ri small{font-size:14px;color:var(--muted)}.rq-ri:hover{background:var(--hover)}
+/* 자치구 현황 막대 */
+.dbar{position:relative;display:flex;align-items:center;gap:10px;min-width:260px}.dbar i{display:block;height:8px;border-radius:4px;background:var(--ok);opacity:.85}.dbar span{font-size:14px;font-family:inherit;color:var(--text);white-space:nowrap}
+.cp-req{display:flex;flex-wrap:wrap;gap:2px 8px;margin:-4px 0 14px;padding:9px 12px;border-radius:10px;background:var(--chip);border:1px solid var(--line2);font-size:14px;line-height:20px;color:var(--muted)}
+.cp-req span{white-space:nowrap}.cp-req .mono{color:var(--text)}
