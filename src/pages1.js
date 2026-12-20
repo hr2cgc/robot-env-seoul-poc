@@ -64,7 +64,7 @@ function itemHTML(r,cur){
 function emptyBox(t,s,btn,act,arg){return `<div class="ph" style="margin:14px 10px;padding:30px 20px;flex-direction:column;gap:6px"><b style="color:var(--text);font-size:16px">${t}</b><span>${s}</span>${btn?`<button class="btn sm" style="margin-top:10px" data-act="${act}" data-arg="${arg}">${btn}</button>`:''}</div>`}
 let MAPF=null;
 function rangeText(){if(DS.kind!=='real')return '';const a=DS.area||{};
-  if(DS.key==='seoul:all'){const sc=S.scope;if(!sc)return `서울 25개 구 전체`;if(sc.gu)return `${esc(sc.gu)} 행정구역`;const b=sc.bbox,w=hav([b[0],b[1]],[b[0],b[3]])/1000,h=hav([b[0],b[1]],[b[2],b[1]])/1000;return `${esc(sc.n||'지도 범위')} ${w.toFixed(1)}×${h.toFixed(1)}km (점선)`}
+  if(DS.key==='seoul:all'){const sc=S.scope;if(!sc)return `서울 25개 구 전체`;if(sc.gu)return `${esc(sc.gu)} 행정구역`;if(sc.corr)return `${esc(sc.n)} · ${CORR[sc.corr].why}`;const b=sc.bbox,w=hav([b[0],b[1]],[b[0],b[3]])/1000,h=hav([b[0],b[1]],[b[2],b[1]])/1000;return `${esc(sc.n||'지도 범위')} ${w.toFixed(1)}×${h.toFixed(1)}km (점선)`}
   if(DS.src==='seoul')return `업로드 파일 ${esc(DS.file||'')}`;
   if(DS.range==='admin')return `${esc(a.n)} 행정경계`;
   if(a.bbox){const w=hav([a.bbox[0],a.bbox[1]],[a.bbox[0],a.bbox[3]])/1000,h=hav([a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[1]])/1000;return `${DS.range==='admin-fallback'?esc(a.n)+' 경계 조회 실패 → 구청 주변 ':''}지도 범위 ${w.toFixed(1)}×${h.toFixed(1)}km (점선)`}

@@ -86,14 +86,14 @@ const ACT={
   toast:m=>toast(m),
   theme:k=>{S.theme=k;applyTheme();$('#pop').innerHTML=popHTML();const {p}=route();if(p[0]==='analysis')updAnalysis()},
   size:k=>{S.size=k;applyTheme();$('#pop').innerHTML=popHTML()},
-  csvApply:()=>{const c=S.setup.csv;if(!c||!c.ok)return;let n=0;c.ok.forEach(x=>{S.survey[x.id]=Object.assign({},S.survey[x.id],x.rec,{date:today,note:x.rec.note||'CSV 업로드'});(S.extraHist[x.id]??=[]).push([today,'CSV 업로드로 값 반영']);n++});c.applied=true;toast(n+'개 구간에 조사 값을 반영했습니다');render()},
+  csvApply:()=>{const c=S.setup.csv;if(!c||!c.ok)return;let n=0;c.ok.forEach(x=>{S.survey[x.id]=Object.assign({},S.survey[x.id],x.rec,{date:x.rec.date||today,note:x.rec.note||'CSV 업로드'});(S.extraHist[x.id]??=[]).push([today,'CSV 업로드로 값 반영']);n++});c.applied=true;toast(n+'개 구간에 조사 값을 반영했습니다');render()},
   viewArea:()=>{if(!LM){toast('실제 지도에서만 쓸 수 있습니다');return}const b=LM.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast(),c=[(s+n)/2,(w+e)/2];
     if(DS.key==='seoul:all'){S.scope={bbox:[s,w,n,e],n:'지도 범위'};S.areaKey='view:'+c.map(x=>x.toFixed(4)).join(',');AREAS[S.areaKey]={n:'지도 범위',c,gu:'',bbox:[s,w,n,e]};applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);S.site=null;render();return}
     const km2=hav([s,w],[n,w])/1000*hav([c[0],w],[c[0],e])/1000;if(km2>40){toast(`화면 범위가 ${km2.toFixed(0)}km²로 넓습니다. 확대하거나 자치구 단위로 분석해 주세요.`);return}
     const key='view:'+c.map(x=>x.toFixed(4)).join(',');AREAS[key]={n:'지정 영역',c,gu:'',bbox:[s,w,n,e]};S.areaKey=key;flow(key)},
   area:k=>{const st=REAL['seoul:all'];
-    if(st&&(k==='scope:all'||k.startsWith('gu:')||(AREAS[k]&&AREAS[k].bbox&&k.startsWith('fav:')))){
-      if(DS!==st)useDataset(st);S.scope=k==='scope:all'?null:k.startsWith('gu:')?{gu:k.slice(3)}:{bbox:AREAS[k].bbox,n:AREAS[k].n};
+    if(st&&(k==='scope:all'||k.startsWith('gu:')||k.startsWith('corr:')||(AREAS[k]&&AREAS[k].bbox&&k.startsWith('fav:')))){
+      if(DS!==st)useDataset(st);S.scope=k==='scope:all'?null:k.startsWith('gu:')?{gu:k.slice(3)}:k.startsWith('corr:')?{corr:k.slice(5),n:CORR[k.slice(5)].n}:{bbox:AREAS[k].bbox,n:AREAS[k].n};
       S.areaKey=k;saveUi();persistSurvey();applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);S.site=null;S.view='map';if(!['analysis','sites'].includes(route().p[0]))location.hash='#/sites';render();initLeaflet();applyBase();fitData();return}
     S.areaKey=k;saveUi();flow(k)},
   base:k=>{S.base=k;saveUi();applyBase();ctlRender()},

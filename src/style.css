@@ -649,3 +649,7 @@ nav a.on::after{display:none}
 .rbk.m{background:var(--unk)!important;opacity:1!important}
 /* 미확인 색 통일: 구간 탭 비율 막대도 줄무늬 없이 같은 노랑 */
 .stack .c{background:var(--unk)!important;border:0!important}
+.brand .btx{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.brand .btx b{font-size:15px;line-height:19px}
+.brand .bsub{font-size:12.5px;line-height:17px;color:var(--dim);white-space:nowrap;letter-spacing:-.01em}
+.bf-poc{display:inline-block;font-size:14px;line-height:20px;padding:0 8px;margin-right:10px;border:1px solid var(--line2);border-radius:6px;color:var(--muted);vertical-align:1px}

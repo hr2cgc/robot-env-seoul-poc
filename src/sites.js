@@ -4,7 +4,7 @@ const SST={go:'조건 충족 후보지',cond:'추가 확인 필요',small:'규�
 const SCOL={go:'ok',cond:'unk',small:'bad'};
 const nk=p=>p.join(',');
 function siteName(si){
-  if(DS.key==='seoul:all'){const c={},g={};si.ids.forEach(i=>{const s=BYID[i];g[s.gu]=(g[s.gu]||0)+s.len;if(s.name)c[s.name]=(c[s.name]||0)+s.len});const gu=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0],top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return gu+' '+(top?top[0]+' 주변':'일대')}
+  if(DS.key==='seoul:all'){const c={},g={};si.ids.forEach(i=>{const s=BYID[i];g[s.gu]=(g[s.gu]||0)+s.len;if(s.name)c[s.name]=(c[s.name]||0)+s.len});const gu=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0],top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(S.scope&&S.scope.corr){const lons=si.ids.map(i=>BYID[i].geo[0][1]),lo=lons.reduce((a,b)=>a+b,0)/lons.length;return `청계천 산책로 · ${gu} 구간`}return gu+' '+(top?top[0]+' 주변':'일대')}
   if(DS.kind==='real'){const c={};si.ids.forEach(i=>{const n=BYID[i].name;if(n)c[n]=(c[n]||0)+BYID[i].len});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
     const all=SEGS.map(s=>midOf(s)),cy=all.reduce((a,p)=>a+p[0],0)/all.length,cx=all.reduce((a,p)=>a+p[1],0)/all.length;
     const ms=si.ids.map(i=>midOf(BYID[i])),y=ms.reduce((a,p)=>a+p[0],0)/ms.length,x=ms.reduce((a,p)=>a+p[1],0)/ms.length;

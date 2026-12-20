@@ -54,9 +54,12 @@ function pgSurvey(){
     <div><div class="sub">모두 충족으로 확인되면</div><div class="bigfig" style="font-size:30px">${after}<span style="font-size:16px;color:var(--muted)">곳까지</span></div></div></div>
     ${c?csvReport(c):''}<div class="blk scroll" style="flex:1;padding:6px 8px 14px">${tb}</div></div>
    <div class="blk scroll" style="width:520px;padding:22px 26px;flex:none"><div class="h2">확인할 수 없는 값의 처리 원칙</div>
-    <ol style="margin:14px 0 0 20px;line-height:1.85;font-size:14px"><li><b>통과로 보지 않음</b> — 비어 있는 값은 미확인이며 현재 조건 충족 연장에 넣지 않습니다.</li><li><b>범위로 보여줌</b> — 현재 조건 충족 연장과 추가 조건 충족 시 예상 연장을 함께 표시합니다.</li><li><b>최소 조사</b> — 후보지 판정이 바뀔 수 있는 구간부터 조사합니다.</li><li><b>즉시 반영</b> — 현장 값·조사 CSV를 넣으면 바로 다시 판정합니다.</li><li><b>변동 값 재점검</b> — 동절기 적치물처럼 시기마다 바뀌는 값은 실증 직전에 다시 확인합니다.</li></ol>
+    <ol style="margin:14px 0 0 20px;line-height:1.85;font-size:14px"><li><b>통과로 보지 않음</b> — 비어 있는 값은 미확인이며 현재 조건 충족 연장에 넣지 않습니다.</li><li><b>범위로 보여줌</b> — 현재 조건 충족 연장과 추가 조건 충족 시 예상 연장을 함께 표시합니다.</li><li><b>최소 조사</b> — 후보지 판정이 바뀔 수 있는 구간부터 조사합니다.</li><li><b>실측만 반영</b> — 내려받은 CSV의 ‘참고_’ 열은 기존 공개·추정·샘플값이며 반영하지 않습니다. ‘실측_’ 열에 입력한 값만 현장 실측으로 등록하고 바로 다시 판정합니다.</li><li><b>변동 값 재점검</b> — 동절기 적치물처럼 시기마다 바뀌는 값은 실증 직전에 다시 확인합니다.</li></ol>
     <div class="hr"></div><div class="h2">값을 얻는 방법</div>
     <ul style="margin:12px 0 0 20px;line-height:1.8;font-size:14px;color:var(--muted)"><li>서울시 교통약자 이동편의시설 전수조사 결과 요청 (보도 평탄성·지장물)</li><li>담당자 현장 실측 — 이 목록을 CSV로 받아 채운 뒤 ‘조사 결과 올리기’</li><li>거리뷰·차량 영상 판독 (Project Sidewalk 방식)</li></ul></div>`);
 }
-function surveyCSV(){refreshSL();const L=['구간ID,후보지,우선,연장_m,유효폭_m,경사_pct,단차_cm,장애물,조사일,메모'];
-  SL.sites.forEach(si=>si.survey.forEach(v=>{const s=BYID[v.id],e=effVals(s);L.push([v.id,'후보지 '+si.key,si.need.includes(v.id)?'우선 조사':'범위 확장',s.len,e.w??'',e.s??'',e.d??'',e.o??'','',''].join(','))}));return L.join('\n')}
+function surveyCSV(){refreshSL();/* 참고값(기존 공개·샘플·추정값)과 현장 실측 입력칸을 분리. 실측 칸은 비워서 내려받으며, 올릴 때는 실측 칸만 반영 */
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,SRCN={osm:'공개(OSM)',dem:'추정(고도)',asm:'샘플',demo:'샘플',field:'현장 실측(기존 입력)',plan:'계획값'};
+  const L=['구간ID,후보지,우선,연장_m,참고_유효폭_m,참고_경사_pct,참고_단차_cm,참고_장애물,참고값_출처,실측_유효폭_m,실측_경사_pct,실측_단차_cm,실측_장애물,조사일,조사자,메모'];
+  SL.sites.forEach(si=>si.survey.forEach(v=>{const s=BYID[v.id],e=effVals(s),srcTxt=['w','s','d','o'].map(k=>KN[k]+':'+(e.src[k]?(SRCN[e.src[k]]||e.src[k]):'미확인')).join(' / ');
+    L.push([v.id,'후보지 '+si.key,si.need.includes(v.id)?'우선 조사':'범위 확장',s.len,e.w??'',e.s??'',e.d??'',e.o??'',q(srcTxt),'','','','','','',''].join(','))}));return L.join('\n')}

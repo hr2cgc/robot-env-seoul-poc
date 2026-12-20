@@ -104,7 +104,7 @@ function renderData(){
    if(LM._segHash!==h){LM.getSource('segs').setData(segFC(items));LM._segHash=h}}/* 같은 내용이면 지도 데이터 재전송 생략 */
   robotPool(items);robotsInit();
   LM.getSource('excl').setData(segFC(EXCL.map(s=>({seg:s,st:'x'}))));
-  const bb=DS.key==='seoul:all'?(S.scope&&S.scope.bbox||null):(DS.area&&DS.area.bbox&&DS.range!=='admin'?DS.area.bbox:null);LM.getSource('range').setData({type:'FeatureCollection',features:bb?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[bb[1],bb[0]],[bb[3],bb[0]],[bb[3],bb[2]],[bb[1],bb[2]],[bb[1],bb[0]]]}}]:[]});
+  const bb=DS.key==='seoul:all'?(S.scope&&S.scope.bbox||null):(DS.area&&DS.area.bbox&&DS.range!=='admin'?DS.area.bbox:null);LM.getSource('range').setData({type:'FeatureCollection',features:bb?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[bb[1],bb[0]],[bb[3],bb[0]],[bb[3],bb[2]],[bb[1],bb[2]],[bb[1],bb[0]]]}}]:(S.scope&&S.scope.corr&&CORR[S.scope.corr]?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:CORR[S.scope.corr].line.map(p=>[p[1],p[0]])}}]:[])});
   LMK.forEach(m=>m.remove());LMK=[];
   if(SM){siteMarkers(LM,LMK);$('#callout').style.display='none';return}
   const nb=SEGS.filter(s=>cur.res[s.id].st==='bad').length;

@@ -95,11 +95,11 @@ function applyTheme(){if(typeof applyBase==='function')setTimeout(()=>{try{apply
   try{localStorage.setItem('re-theme',S.theme);localStorage.setItem('re-size',S.size)}catch(e){}}
 function fit(){/* 화면을 꽉 채움: 기준 폭 1920(최소 높이 900) 비율로 축소·확대하고 남는 높이/폭은 레이아웃이 늘어나 채운다 */const s=Math.min(innerWidth/1920,innerHeight/900);const f=$('#fit');f.style.width=(innerWidth/s)+'px';f.style.height=(innerHeight/s)+'px';f.style.transform=`scale(${s})`;f.style.left='0px';f.style.top='0px';if(typeof LM!=='undefined'&&LM)LM.resize()}
 const fmtV=(v,u,dec=1)=>v==null?'<span style="color:var(--unk)">미확인</span>':`${(+v).toFixed(dec)}<small style="font-size:.7em;color:var(--muted);margin-left:2px">${u}</small>`;
-const today='2026.12.13';
+const today=(d=>d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date());
 let BASE=null;
 const KIND={sidewalk:'보도',plaza:'보행자 도로·광장',park:'공원·산책로',trail:'등산로·비포장',steps:'계단·육교',indoor:'실내·지하'};
 let EXCL=[];
-const inScope=s=>{const sc=S.scope;if(!sc)return true;if(sc.gu)return s.gu===sc.gu;if(sc.bbox){const m=s.geo[Math.floor(s.geo.length/2)],b=sc.bbox;return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}return true};
+const inScope=s=>{const sc=S.scope;if(!sc)return true;if(sc.corr)return corrHit(s,sc.corr);if(sc.gu)return s.gu===sc.gu;if(sc.bbox){const m=s.geo[Math.floor(s.geo.length/2)],b=sc.bbox;return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}return true};
 const isTarget=s=>{const k=s.kind||'sidewalk';return k!=='steps'&&k!=='indoor'&&S.spaceTypes[k]!==false&&inScope(s)};
 function applySpace(){const all=DS.segs;setSegs(all.filter(isTarget));EXCL=all.filter(s=>!isTarget(s)&&inScope(s))}
 const scopeName=()=>DS.key!=='seoul:all'?DS.name:!S.scope?'서울특별시 전체':S.scope.gu?S.scope.gu:(S.scope.n||'지도 범위');

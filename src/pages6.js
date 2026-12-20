@@ -17,7 +17,7 @@ function updBrief(){
   const tm=trustMix(cur.okIds,cur.res),tt=tm.real+tm.est+tm.demo||1,demoPct=Math.round(tm.demo/tt*100);
   const scope=scopeName();
   $('#bfTitle').innerHTML=`${esc(scope)}에서 운행조건을 충족하는 <em>후보지 ${fmtN(go.length)}곳</em>, <em class="u">추가 확인 필요 ${fmtN(cd.length)}곳</em>`;
-  $('#bfSub').innerHTML=`운행조건 ${condText(c)} · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
+  $('#bfSub').innerHTML=`<span class="bf-poc">표준분석모델 신규 제안 PoC</span>운행조건 ${condText(c)}(시연용 가정) · 충족 구간이 ${(S.minLen/1000).toFixed(1)}km 이상 이어진 곳을 후보지로 봄`;
   const ml=modeLabel();
   const bar=(k,l)=>`<div class="bf-bar"><span>${l}</span><i><u style="width:${Math.round(cur.rs[k]/Math.max(1,...Object.values(cur.rs))*100)}%"></u></i><b>${fmtN(cur.rs[k])}</b></div>`;
   $('#bfLeft').innerHTML=`
@@ -26,7 +26,7 @@ function updBrief(){
     <div class="bf-leg"><span class="hint" title="${HELP.ok}"><i class="gl"></i>충족 <b>${po}%</b></span><span class="hint" title="${HELP.bad}"><i class="gl bad"></i>제약 <b>${pb}%</b></span><span class="hint" title="${HELP.unk}"><i class="gl unk"></i>미확인 <b>${pu}%</b></span></div>
     <div class="bf-note">미확인은 값이 없어 판정을 보류한 구간이며 통과로 보지 않습니다.</div></section>
    <section><h3>운행을 막는 요인 <span>제약 구간 수 · 중복 포함</span></h3>${bar('w','보도 폭')}${bar('s','경사')}${bar('d','단차')}${bar('o','장애물')}</section>
-   <section><h3>데이터 근거</h3><dl class="bf-dl"><dt>보행 공간</dt><dd>OpenStreetMap</dd><dt>경사</dt><dd>고도 데이터 기반 추정</dd><dt>폭·단차·장애물</dt><dd>일부 확보값 및 샘플 데이터</dd><dt>기준일</dt><dd>${DS.at||today}</dd></dl><div class="bf-note">물리적 공간조건만 본 사전 검토이며, 실제 운행 여부는 현장조사와 안전성 검토로 판단합니다.</div></section>`;
+   <section><h3>데이터 근거</h3><dl class="bf-dl"><dt>보행 공간</dt><dd>OpenStreetMap</dd><dt>경사</dt><dd>고도 데이터 기반 추정</dd><dt>폭</dt><dd>OSM 폭 태그 일부 · 나머지 샘플</dd><dt>단차·장애물</dt><dd>샘플 데이터 (공개 데이터 없음)</dd><dt>기준일</dt><dd>${DS.at||today}</dd></dl><div class="bf-note">물리적 공간조건만 본 사전 검토이며, 실제 운행 여부는 현장조사와 안전성 검토로 판단합니다.</div></section>`;
   const top=sl.sites.slice(0,3),scale=Math.max(S.minLen*1.15,...top.map(s=>s.maxLen),1);
   $('#bfRight').innerHTML=`<section><h3>주요 후보지 <span>현재 충족 연장 순</span></h3>${top.map(si=>`<div class="bf-site ${S._bfFocus&&S.site===si.rid?'sel':''}" data-act="bfSite" data-arg="${si.rid}" role="button" title="지도에서 후보지 ${si.key} 보기"><div class="bf-sh"><span class="sc-k ${SCOL[si.status]}">${si.key}</span><div style="flex:1;min-width:0"><b title="${esc(si.name)}">${esc(si.name)}</b></div><span class="tag ${SCOL[si.status]}">${SST[si.status]}</span></div>
      ${rangeBar(si,scale)}<div class="bf-sn"><span>현재 충족 <b>${km2(si.conf)}km</b></span><span>추가 충족 시 <b>${km2(si.maxLen)}km</b></span></div></div>`).join('')||'<div class="bf-note">조건을 만족하는 후보지가 없습니다.</div>'}

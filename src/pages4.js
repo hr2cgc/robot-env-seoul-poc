@@ -5,13 +5,15 @@ const GOALS={site:['실증 후보지 선정','충족 구간이 넓게 연결된 
 /* csv */
 function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x!==''))rows.push(r);r=[]}else c+=ch}
   if(c!==''||r.length){r.push(c);if(r.some(x=>x!==''))rows.push(r)}return rows}
-const COLS={id:['구간id','구간ID','id'],len:['연장_m','연장','연장(m)'],w:['유효폭_m','유효폭','폭','폭_m','폭(m)'],s:['경사_pct','경사','경사(%)'],d:['단차_cm','단차','단차(cm)'],o:['장애물'],date:['조사일'],note:['메모']};
+/* 실측 값 열만 읽는다. '참고_' 열(기존 공개·샘플·추정값)은 절대 실측으로 등록하지 않음 */
+const COLS={id:['구간id','구간ID','id'],len:['연장_m','연장','연장(m)'],w:['실측_유효폭_m','유효폭_m','유효폭','폭','폭_m','폭(m)'],s:['실측_경사_pct','경사_pct','경사','경사(%)'],d:['실측_단차_cm','단차_cm','단차','단차(cm)'],o:['실측_장애물','장애물'],date:['조사일'],who:['조사자'],note:['메모']};
 function analyzeCSV(text,name){
   const rows=parseCSV(text);if(rows.length<2)return {name,error:'데이터 행이 없습니다. 첫 줄은 열 이름이어야 합니다.'};
   const head=rows[0].map(h=>h.trim().toLowerCase()),idx={};
   Object.entries(COLS).forEach(([k,al])=>{idx[k]=head.findIndex(h=>al.some(a=>a.toLowerCase()===h))});
   if(idx.id<0)return {name,error:'‘구간ID’ 열을 찾지 못했습니다. 양식 파일의 첫 줄을 그대로 사용해 주세요.'};
-  const out={name,total:rows.length-1,ok:[],unknown:[],errors:[],empty:0};
+  const out={name,total:rows.length-1,ok:[],unknown:[],errors:[],empty:0,same:0};
+  if(head.some(h=>h.startsWith('참고_'))&&['w','s','d','o'].every(k=>idx[k]<0))return {name,error:'실측 값 열(실측_유효폭_m 등)을 찾지 못했습니다. 내려받은 양식의 열 이름을 바꾸지 말고 실측 칸에만 값을 입력해 주세요.'};
   const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?undefined:x};
   rows.slice(1).forEach((r,ri)=>{const id=(r[idx.id]||'').trim().toUpperCase(),line=ri+2;
     if(!BYID[id]){out.unknown.push({line,id:r[idx.id]});return}
@@ -21,6 +23,8 @@ function analyzeCSV(text,name){
     if(idx.o>=0){const raw=(r[idx.o]||'').trim();if(raw!==''){any=true;if(['없음','있음'].includes(raw))rec.o=raw;else out.errors.push({line,id,msg:`장애물 값은 ‘없음’ 또는 ‘있음’이어야 합니다 (입력: ${raw})`})}}
     if(idx.note>=0&&(r[idx.note]||'').trim())rec.note=r[idx.note].trim();
     if(!any){out.empty++;return}
+    if(idx.date>=0&&(r[idx.date]||'').trim())rec.date=r[idx.date].trim();if(idx.who>=0&&(r[idx.who]||'').trim())rec.who=r[idx.who].trim();
+    {const s=BYID[id],sameAll=['w','s','d','o'].filter(k=>rec[k]!==undefined).every(k=>rec[k]===(s[k]??null));if(sameAll&&!rec.date){out.same++;return}}/* 조사일 없이 기존 참고값을 그대로 올린 행은 실측으로 보지 않음 */
     if(out.errors.some(e=>e.line===line))return;
     out.ok.push({id,rec})});
   return out}
@@ -30,7 +34,7 @@ function csvReport(c){
   const ch=chg.filter(x=>x.a!==x.b);
   return `<div class="blk" style="margin-top:18px;padding:18px 22px;background:var(--chip);box-shadow:none"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">${esc(c.name)} 검사 결과</b>${c.applied?'<span class="tag ok">적용 완료</span>':`<button class="btn solid sm" data-act="csvApply" ${c.ok.length?'':'disabled'}>${c.ok.length}개 구간 적용</button>`}</div>
    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px"><div class="fact"><small>읽은 행</small><b>${c.total}</b></div><div class="fact"><small>적용 가능</small><b class="ok">${c.ok.length}</b></div><div class="fact"><small>오류</small><b class="${c.errors.length?'bad':''}">${c.errors.length}</b></div><div class="fact"><small>없는 구간ID</small><b class="${c.unknown.length?'unk':''}">${c.unknown.length}</b></div></div>
-   <p class="note" style="margin-top:10px;font-size:14px">적용하면 <b>${ch.length}개 구간</b>의 판정이 바뀝니다${ch.length?': '+ch.slice(0,6).map(x=>`${x.id} ${ST[x.b]}→${ST[x.a]}`).join(', ')+(ch.length>6?' 외':''):''}. 빈 행 ${c.empty}개는 건너뜁니다.</p>
+   <p class="note" style="margin-top:10px;font-size:14px">적용하면 <b>${ch.length}개 구간</b>의 판정이 바뀝니다${ch.length?': '+ch.slice(0,6).map(x=>`${x.id} ${ST[x.b]}→${ST[x.a]}`).join(', ')+(ch.length>6?' 외':''):''}. 실측 칸이 빈 행 ${c.empty}개${c.same?`, 조사일 없이 기존 참고값과 같은 값만 있는 행 ${c.same}개`:''}는 실측으로 등록하지 않고 건너뜁니다.</p>
    ${c.errors.length?`<div style="margin-top:8px;font-size:14px;color:var(--bad);line-height:1.7">${c.errors.slice(0,5).map(e=>`${e.line}행 ${e.id}: ${esc(e.msg)}`).join('<br>')}${c.errors.length>5?`<br>…외 ${c.errors.length-5}건`:''}<br><span style="color:var(--muted)">오류가 있는 행은 적용하지 않습니다.</span></div>`:''}</div>`}
 function dl(name,text,type='text/csv;charset=utf-8'){const b=new Blob(['﻿'+text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function tplCSV(){return ['구간ID,연장_m,유효폭_m,경사_pct,단차_cm,장애물,조사일,메모'].concat(SEGS.map(s=>`${s.id},${s.len},,,,,,`)).join('\n')}
