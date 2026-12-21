@@ -665,7 +665,7 @@ nav a.on::after{display:none}
 .rq-in{display:flex;align-items:center;gap:8px}.rq-in input{flex:1;min-width:0}.rq-in em{font-style:normal;font-size:14px;color:var(--dim);white-space:nowrap}
 .rq-in input[readonly]{opacity:.75}
 .rq-note{font-size:14px;line-height:1.6;color:var(--dim);margin-top:10px}
-.rq-robots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rq-robots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .rq-rb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--chip);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
 .rq-rb b{font-size:15px}.rq-rb small{font-size:14px;color:var(--muted)}.rq-rb:hover{border-color:var(--line)}
 .rq-rb.on{border-color:var(--text);background:var(--hover)}

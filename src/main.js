@@ -39,6 +39,7 @@ function render(){
   else if(map){updAnalysis();searchBind();const sl=$('#sortSel');sl.onchange=()=>{S.sort=sl.value;updAnalysis()};
     const el=$(`.item[data-id="${S.sel}"]`);el&&el.scrollIntoView({block:'nearest'})}
   if(!map)miniInit();
+  if(pg==='request'){const ra=$('#rqArea');if(ra)ra.onchange=()=>{rqRead();render()}}
 }
 const DEMO=DS;
 function saveUi(){try{localStorage.setItem('re-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}

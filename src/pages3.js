@@ -83,7 +83,7 @@ function pgReport(id){
   const srcRow=k=>{const m=s.src[k];return `<tr><td>${KN[k]}</td>${['field','obs','est','demo','none'].map(x=>`<td style="text-align:right;${mono}">${m[x]||'—'}</td>`).join('')}</tr>`};
   const doc=`<div class="paper"><div style="display:flex;justify-content:space-between;color:#51627A;font-size:14px"><span>${r.id} · 보행공간 로봇 운행환경 정비 검토보고 · 기능 검증용 데모</span><span>${s.mode[0]} · ${s.mode[1]}</span></div>
    <h1 style="margin-top:22px">${esc(r.title)}</h1><div class="meta" style="margin-top:12px;flex-wrap:wrap"><span>작성일 ${r.date}</span><span>작성 ${r.by}</span><span>대상 ${esc(s.ds)} ${s.n.toLocaleString()}개 구간</span></div>
-   ${s.tm.demo>0?`<div style="border:1.5px dashed #B45309;color:#7C3A00;border-radius:6px;padding:10px 14px;margin:6px 0 4px;line-height:1.6">데모 데이터 활용 보고서입니다. 충족 판정 중 <b>${Math.round(s.tm.demo/tot*100)}%(연장 기준)</b>는 보도 폭·단차·장애물 샘플 데이터(또는 개선 계획값)에 기댄 결과로, 실제 서울시 운행 적합성 조사 결과가 아닙니다. 실제 구축 시 샘플 데이터는 확보 데이터와 현장 실측으로 대체합니다.</div>`:''}
+   ${s.tm.demo>0?`<div style="border:1.5px dashed #B45309;color:#7C3A00;border-radius:6px;padding:10px 14px;margin:6px 0 4px;line-height:1.6">데모 데이터 활용 보고서입니다. 충족 판정 중 <b>${Math.round(s.tm.demo/tot*100)}%(연장 기준)</b>는 보도 폭·단차·장애물 샘플 데이터(또는 정비 가정 계획값)에 기댄 결과로, 실제 서울시 조사 결과가 아닙니다. 실제 구축 시 샘플 데이터는 확보 데이터와 현장 실측으로 대체합니다.</div>`:''}
    <h2>Ⅰ. 검토 개요</h2><table><tbody>
     ${r.req?`<tr><th style="width:160px">검토 배경</th><td>${esc(purposeOf(r.req.purpose).bg)}</td></tr><tr><th>신청</th><td>${esc(r.req.org)} · ${esc(purposeOf(r.req.purpose).n)} · 신청 번호 ${r.req.id}</td></tr>`:''}
     <tr><th style="width:160px">분석 목적</th><td>보도·가로시설물 정비 검토를 위한 로봇 운행환경(폭·경사·단차·장애물) 사전 분석. 운행 제약 구간 확인, 정비 우선순위, 정비 전후 비교(시뮬레이션)를 제공하며 행정 의사결정의 참고자료입니다.</td></tr>

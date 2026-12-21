@@ -60,7 +60,7 @@ function pgSegment(id,tab){
    `<button class="btn" data-go="#/analysis">구간 목록으로</button><button class="btn solid" data-act="survey" data-arg="${id}">현장조사 값 입력</button>`,
    `<div class="blk" style="flex:1;min-width:0;display:flex;flex-direction:column"><div>${tabs}</div><div class="scroll" style="flex:1">${body}</div></div>${right}`);
 }
-function notFound(what){return `<div class="pg"><div class="blk" style="margin:120px auto;width:640px;padding:44px;text-align:center"><h2 style="font-size:24px">${esc(josa(what,'을/를'))} 찾을 수 없습니다</h2><p class="note" style="margin-top:10px;font-size:15px">주소를 다시 확인하거나 운행 적합성 분석에서 선택해 주세요.</p><button class="btn solid" style="margin-top:22px" data-go="#/sites">운행 적합성 분석으로</button></div></div>`}
+function notFound(what){return `<div class="pg"><div class="blk" style="margin:120px auto;width:640px;padding:44px;text-align:center"><h2 style="font-size:24px">${esc(josa(what,'을/를'))} 찾을 수 없습니다</h2><p class="note" style="margin-top:10px;font-size:15px">주소를 다시 확인하거나 운행환경 분석에서 선택해 주세요.</p><button class="btn solid" style="margin-top:22px" data-go="#/sites">운행환경 분석으로</button></div></div>`}
 
 function surveyModal(id){
   const s=BYID[id],sv=S.survey[id]||{},v=effVals(s);
