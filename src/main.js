@@ -1,5 +1,5 @@
 /* ============ shell / router ============ */
-const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행환경 분석','#/sites'],['priority','정비 우선순위','#/priority'],['scenarios','정비 전후 비교','#/scenarios'],['districts','자치구 현황','#/districts'],['history','분석 이력','#/history']];
+const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행환경 분석','#/sites'],['priority','정비 검토 목록','#/priority'],['scenarios','정비 전후 비교','#/scenarios'],['districts','자치구 현황','#/districts'],['history','분석 이력','#/history']];
 const GONE={compare:'#/analysis',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
 function route(){const h=(location.hash.slice(1)||'/sites').split('?');const p=h[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});const q=new URLSearchParams(h[1]||'');return {p,q}}
 function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=NAV.map(n=>`<a data-k="${n[0]}" data-t="${n[1]}" data-go="${n[2]}">${n[1]}</a>`).join('')+'<i class="nav-ind"></i>'}
@@ -42,8 +42,8 @@ function render(){
   if(pg==='request'){const ra=$('#rqArea');if(ra)ra.onchange=()=>{rqRead();render()}}
 }
 const DEMO=DS;
-function saveUi(){try{localStorage.setItem('re-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}
-function loadUi(){try{const u=JSON.parse(localStorage.getItem('re-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='demo';S.pitch=0;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
+function saveUi(){try{localStorage.setItem('pm-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}
+function loadUi(){try{const u=JSON.parse(localStorage.getItem('pm-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='real';S.pitch=0;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
 function pill(html,kind){const p=$('#loadpill');if(!p)return;if(!html){p.style.display='none';return}p.className='lp '+(kind||'');p.innerHTML=html;p.style.display='flex'}
 async function flow(key,force,noNav){
   const tok=++S._loadTok,t0=Date.now();
@@ -81,9 +81,11 @@ const ACT={
   filter:k=>{S.filter=k;updAnalysis()},
   scenToggle:k=>{if(k==='pick'&&!(S.fixIds||[]).length){toast('정비 우선순위에서 구간을 먼저 골라 주세요');return}S.scen[k]=!S.scen[k];render()},
   togFix:id=>{const a=S.fixIds||(S.fixIds=[]),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);S.scen.pick=a.length>0;MEMO.clear();toast(i>=0?'정비 가정에서 뺐습니다':'정비 가정에 넣었습니다 · 정비 전후 비교에 반영');render()},
-  fixTop:n=>{const L=priorityList().filter(x=>S.mgrF==='all'||mgrKey(x.s)===S.mgrF).slice(0,+n);S.fixIds=L.map(x=>x.s.id);S.scen.pick=S.fixIds.length>0;MEMO.clear();toast(L.length?`상위 ${L.length}개 구간을 정비 가정에 넣었습니다`:'제약 구간이 없습니다');render()},
+  fixTop:n=>{const L=prioRows().slice(0,+n);S.fixIds=L.map(x=>x.s.id);S.scen.pick=S.fixIds.length>0;MEMO.clear();toast(L.length?`상위 ${L.length}개 구간을 정비 가정에 넣었습니다`:'제약 구간이 없습니다');render()},
   fixClear:()=>{S.fixIds=[];S.scen.pick=false;MEMO.clear();render()},
   mgrF:k=>{S.mgrF=k;render()},
+  pGrp:k=>{S.pGrp=k;S.mgrF='all';render()},
+  prioCsv:()=>prioExport('csv'),prioGeo:()=>prioExport('geo'),
   badTab:()=>{S.filter='bad';if(route().p[0]!=='analysis')location.hash='#/analysis';else render()},
   goReport:()=>{S._repMods=activeMods();newReportModal()},
   survey:id=>surveyModal(id),surveySave:id=>surveySave(id),

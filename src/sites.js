@@ -33,7 +33,12 @@ function siteList0(c,mods){
     let need=[];if(si.status==='cond'){const okSet=si.ok.slice(),left=new Set(si.unk);let acc=si.conf;
       while(acc<S.minLen&&left.size){const C=okC(okSet);let best=null,bg=-1;left.forEach(id=>{const g=gainOf(C,acc,id);if(g>bg){bg=g;best=id}});if(!best)break;
         left.delete(best);okSet.push(best);need.push(best);const C2=okC(okSet);acc=Math.max(0,...Object.values(C2.len))}}
-    si.need=need});
+    si.need=need;
+    const gm={};si.survey.forEach(v=>gm[v.id]=v.gain);
+    si.verify=si.ids.map(id=>{const r=cur.res[id],it=checkItems(r);return it.length?{id,st:r.st,it,gain:gm[id]||0,need:need.includes(id)}:null}).filter(Boolean)
+      .sort((a,b)=>(b.need-a.need)||((a.st==='unk')===(b.st==='unk')?0:a.st==='unk'?-1:1)||b.gain-a.gain||BYID[b.id].len-BYID[a.id].len);
+    si.vc={};si.verify.forEach(v=>v.it.forEach(([k,c])=>si.vc[c]=(si.vc[c]||0)+1));
+    si.edgeOut=DS.key==='seoul:all'&&S.scope&&S.scope.bbox?si.ids.filter(i=>BYID[i].geo.some(g=>g[0]<S.scope.bbox[0]||g[0]>S.scope.bbox[2]||g[1]<S.scope.bbox[1]||g[1]>S.scope.bbox[3])):[]});
   const main=sites.filter(s=>s.status!=='small').sort((a,b)=>(a.status===b.status?0:a.status==='go'?-1:1)||b.conf-a.conf||b.maxLen-a.maxLen);
   const lk=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
   main.forEach((s,i)=>{s.key=lk(i);s.name=siteName(s)});
@@ -56,7 +61,7 @@ function siteCard(si,scale,sel){
   return `<div class="scard ${sel?'sel':''}" data-act="pickSite" data-arg="${si.rid}">
    <div class="sc-h"><span class="sc-k ${SCOL[st]}">${si.key}</span><div class="sc-t"><b title="${esc(si.name)}">${esc(si.name)}</b><small>${meta}</small></div><span class="tag ${SCOL[st]}" title="${HELP[st]||''}">${SST[st]}</span></div>
    ${rangeBar(si,scale)}
-   <div class="sc-n"><span>현재 충족 <b>${km2(si.conf)}</b> km</span><span class="sc-m">추가 충족 시 <b>${km2(si.maxLen)}</b> km</span></div>
+   <div class="sc-n"><span>최대 충족 연결망 <b>${km2(si.conf)}</b> km</span><span class="sc-m">잠재 연결망 <b>${km2(si.maxLen)}</b> km</span></div>
    ${sel?`<button class="btn sm" style="width:100%;margin-top:14px" data-go="#/site/${si.rid}">후보지 상세 보기</button>`:''}</div>`}
 function updSites(){if(!$('#sSum'))return;
   const sl=refreshSL(),cur=sl.cur;updCond();
@@ -64,8 +69,8 @@ function updSites(){if(!$('#sSum'))return;
   const go=sl.sites.filter(s=>s.status==='go'),cond=sl.sites.filter(s=>s.status==='cond');
   const tot=sl.sites.reduce((a,s)=>a+s.need.length,0),L=(S.minLen/1000).toFixed(1);
   $('#sSum').innerHTML=`<div class="rs-big"><div><b class="num ok">${fmtN(go.length)}</b><span class="hint ok" title="${HELP.go}">조건 충족 후보지</span></div><div><b class="num unk">${fmtN(cond.length)}</b><span class="hint unk" title="${HELP.cond}">추가 확인 필요</span></div></div>
-   <p class="rs-mode ${S.dataMode==='real'?'pub':''}">${S.dataMode==='real'?'공개데이터만으로 판정한 결과':'샘플값을 포함한 시연용 결과 · 실측 전 확정 아님'}</p><p class="rs-note">${sl.sites.length?`충족 구간이 ${L}km 이상 이어진 곳이 조건 충족 후보지입니다.${cond.length?` 추가 확인 필요 후보지는 미확인 <b>${fmtN(tot)}구간</b>이 충족으로 확인되면 조건을 충족할 수 있습니다.`:''}`:`이 조건으로 ${L}km 이상 이어지는 곳이 없습니다. 최소 연결망 규모를 줄여 보세요.`}</p>
-   <div class="rs-leg"><span><i class="rbk c"></i>현재 충족 연장</span><span><i class="rbk m"></i>추가 충족 시</span><span><i class="rbk u"></i>최소 규모</span></div>`;
+   <p class="rs-mode ${S.dataMode==='real'?'pub':''}">${S.dataMode==='real'?'공개데이터 분석 결과(샘플값 없음)':'샘플값을 포함한 시연용 결과 · 실측 전 확정 아님'}</p><p class="rs-note">${sl.sites.length?`충족 구간이 ${L}km 이상 이어진 곳이 조건 충족 후보지입니다.${cond.length?` 추가 확인 필요 후보지는 미확인 <b>${fmtN(tot)}구간</b>이 충족으로 확인되면 조건을 충족할 수 있습니다.`:''}`:`이 조건으로 ${L}km 이상 이어지는 곳이 없습니다. 최소 연결망 규모를 줄여 보세요.`}</p>
+   <div class="rs-leg"><span><i class="rbk c"></i>최대 충족 연결망</span><span><i class="rbk m"></i>잠재 연결망</span><span><i class="rbk u"></i>최소 규모</span></div>`;
   const scale=Math.max(S.minLen*1.15,...sl.sites.map(s=>s.maxLen),1);
   $('#sList').innerHTML=sl.sites.length?sl.sites.map(s=>siteCard(s,scale,s.rid===S.site)).join(''):emptyBox('후보지가 없습니다','최소 연결망 규모를 줄여 보세요.','0.5km로 낮추기','minLen','500');
   drawMap(cur,[],cur);
@@ -80,14 +85,14 @@ function isoSiteUnder(P,K){const m=siteMapInfo();if(!m)return '';let s='';
     s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${SCOL[si.status]})" stroke-opacity="${sel?.30:.12}" stroke-width="${(sel?62:46)*K/.7}" stroke-linecap="round" style="pointer-events:none"/>`});return s}
 function isoSiteTags(P,K){const m=siteMapInfo();if(!m)return '';let t='';
   const isB=route().p[0]==='brief';SL.sites.forEach((si,ix)=>{let best=null;si.ids.forEach(i=>{const [x,y]=mid(BYID[i]),p=P(x,y,2);if(!best||p[1]<best[1])best=p});const sel=!isB&&si.rid===S.site;
-    const full=isB?false:(sel||SL.sites.length<=5);t+=`<div class="stag ${SCOL[si.status]} ${sel?'sel':''} ${full?'':'mini'}" data-act="pickSite" data-arg="${si.rid}" title="후보지 ${si.key} · ${SST[si.status]}" style="left:${best[0]}px;top:${best[1]-(sel?70:44)*K/.7}px"><b>${si.key}</b>${full?`<span>${SST[si.status]}</span><em title="현재 조건 충족 – 추가 충족 시 예상">${km2(si.conf)}${si.maxLen>si.conf?'–'+km2(si.maxLen):''}km</em>`:''}</div>`});return t}
+    const full=isB?false:(sel||SL.sites.length<=5);t+=`<div class="stag ${SCOL[si.status]} ${sel?'sel':''} ${full?'':'mini'}" data-act="pickSite" data-arg="${si.rid}" title="후보지 ${si.key} · ${SST[si.status]}" style="left:${best[0]}px;top:${best[1]-(sel?70:44)*K/.7}px"><b>${si.key}</b>${full?`<span>${SST[si.status]}</span><em title="현재 조건 충족 – 잠재 연결망 예상">${km2(si.conf)}${si.maxLen>si.conf?'–'+km2(si.maxLen):''}km</em>`:''}</div>`});return t}
 /* 후보지 표시 위치: 후보지 구간들의 무게중심(연장 가중)에 가장 가까운 구간 중점 — 실제 선 위에 놓이도록 */
 function siteCenter(si){let y=0,x=0,t=0;si.ids.forEach(i=>{const s=BYID[i],m=midOf(s);y+=m[0]*s.len;x+=m[1]*s.len;t+=s.len});y/=t;x/=t;let best=null,bd=1e9;si.ids.forEach(i=>{const m=midOf(BYID[i]),d=(m[0]-y)**2+(m[1]-x)**2;if(d<bd){bd=d;best=m}});return best}
 function siteLabeled(){/* 지도에 이름표가 붙는 후보지: 요약 화면은 상위 12곳, 후보지 화면은 조건 충족 후보지 전부(+상위 40곳) */
   if(!SL)return [];return route().p[0]==='brief'?SL.sites.slice(0,12):SL.sites.filter((si,ix)=>si.status==='go'||ix<40)}
 function siteMarkers(map,list){const m=siteMapInfo();if(!m)return;
   const isB=route().p[0]==='brief';siteLabeled().forEach((si,ix)=>{const best=siteCenter(si);const sel=(!isB||S._bfFocus)&&si.rid===S.site;
-    const e=document.createElement('div');e.className='stag-anchor';const full=isB?false:(sel||SL.sites.length<=5);e.innerHTML=`<div class="stag mk ${SCOL[si.status]}${sel?' sel':''}${full?'':' mini'}" title="후보지 ${si.key} · ${SST[si.status]}"><b>${si.key}</b>${full?`<span>${SST[si.status]}</span><em title="현재 조건 충족 – 추가 충족 시 예상">${km2(si.conf)}${si.maxLen>si.conf?'–'+km2(si.maxLen):''}km</em>`:''}</div>`;
+    const e=document.createElement('div');e.className='stag-anchor';const full=isB?false:(sel||SL.sites.length<=5);e.innerHTML=`<div class="stag mk ${SCOL[si.status]}${sel?' sel':''}${full?'':' mini'}" title="후보지 ${si.key} · ${SST[si.status]}"><b>${si.key}</b>${full?`<span>${SST[si.status]}</span><em title="현재 조건 충족 – 잠재 연결망 예상">${km2(si.conf)}${si.maxLen>si.conf?'–'+km2(si.maxLen):''}km</em>`:''}</div>`;
     e.onclick=ev=>{ev.stopPropagation();pickSite(si.rid)};e.dataset.sel=sel?1:'';e.dataset.rid=si.rid;list.push(new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4]}).setLngLat([best[1],best[0]]).addTo(map))});
   tagDeclutter(list);if(!map._declut){map._declut=1;map.on('moveend',()=>tagDeclutter(LMK))}}
 function tagDeclutter(list){/* 이름표끼리 겹치면 순위가 낮은 쪽을 숨김(선택한 후보지는 항상 표시) */

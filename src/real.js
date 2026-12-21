@@ -2,8 +2,8 @@
 const GU=[['종로구',37.5735,126.979],['중구',37.5641,126.9979],['용산구',37.5326,126.9905],['성동구',37.5634,127.0369],['광진구',37.5385,127.0823],['동대문구',37.5744,127.0396],['중랑구',37.6063,127.0927],['성북구',37.5894,127.0167],['강북구',37.6396,127.0257],['도봉구',37.6688,127.0471],['노원구',37.6542,127.0568],['은평구',37.6027,126.9291],['서대문구',37.5791,126.9368],['마포구',37.5663,126.9019],['양천구',37.517,126.8664],['강서구',37.5509,126.8495],['구로구',37.4954,126.8874],['금천구',37.4569,126.8955],['영등포구',37.5264,126.8962],['동작구',37.5124,126.9393],['관악구',37.4784,126.9516],['서초구',37.4837,127.0324],['강남구',37.5172,127.0473],['송파구',37.5145,127.1059],['강동구',37.5301,127.1238]];
 const AREAS={'fav:cgc':{n:'청계천 산책로 일대',c:[37.5694,126.9925],gu:'종로구·중구',bbox:[37.5655,126.9760,37.5735,127.0120],fav:1,why:'제설로봇 시나리오 시연 지역(실증 현장으로 거론된 곳)'},'fav:yd735':{n:'영동대로 735 일대',c:[37.52343,127.05458],gu:'강남구',bbox:[37.51712,127.04663,37.52974,127.06253],fav:1,why:'순찰로봇 시나리오 시연 지역(강남구 공개 실증 위치 주변 약 700m)'},'fav:dosan':{n:'도산공원 주변',c:[37.5242,127.0352],gu:'강남구',bbox:[37.51789,127.02725,37.53051,127.04315],fav:1,why:'순찰로봇 시나리오 시연 지역(강남구 공개 실증 장소 주변 약 700m)'}};
 GU.forEach(([n,a,b])=>AREAS['gu:'+n]={n,c:[a,b],gu:n,admin:n,bbox:[a-.035,b-.045,a+.035,b+.045]});
-try{const f=JSON.parse(localStorage.getItem('re-favs')||'{}');Object.assign(AREAS,f);JSON.parse(localStorage.getItem('re-favs-del')||'[]').forEach(k=>delete AREAS[k])}catch(e){}
-function saveFavs(){try{const f={};Object.entries(AREAS).forEach(([k,a])=>{if(k.startsWith('fav:')&&!a.fav)f[k]=a});localStorage.setItem('re-favs',JSON.stringify(f))}catch(e){}}
+try{const f=JSON.parse(localStorage.getItem('pm-favs')||'{}');Object.assign(AREAS,f);JSON.parse(localStorage.getItem('pm-favs-del')||'[]').forEach(k=>delete AREAS[k])}catch(e){}
+function saveFavs(){try{const f={};Object.entries(AREAS).forEach(([k,a])=>{if(k.startsWith('fav:')&&!a.fav)f[k]=a});localStorage.setItem('pm-favs',JSON.stringify(f))}catch(e){}}
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 function hash32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -62,9 +62,9 @@ function mkNotes(segs){const n={};const DS_=["맨홀 뚜껑 주변 노면이 가
 function mkScen(segs){const t={width:[],step:[],slope:[],obstacle:[]};segs.forEach(s=>{if(s.w!=null&&s.w<1.2)t.width.push(s.id);if(s.d==null||s.d>2)t.step.push(s.id);if(s.s!=null&&s.s>5)t.slope.push(s.id);if(s.o==='있음')t.obstacle.push(s.id)});return t}
 const REAL={};let loadingKey=null;
 /* 캐시: IndexedDB(큰 지역도 저장) → 실패 시 localStorage */
-const IDB={db:null,async open(){if(this.db)return this.db;return this.db=await new Promise((res,rej)=>{try{const q=indexedDB.open('robot-env',1);q.onupgradeneeded=()=>q.result.createObjectStore('areas');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})},
-  async get(k){try{const d=await this.open();return await new Promise(r=>{const t=d.transaction('areas').objectStore('areas').get(k);t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)})}catch(e){try{const c=localStorage.getItem('re-osm-'+k);return c?JSON.parse(c):null}catch(e2){return null}}},
-  async set(k,v){try{const d=await this.open();await new Promise(r=>{const t=d.transaction('areas','readwrite').objectStore('areas').put(v,k);t.onsuccess=r;t.onerror=r})}catch(e){try{localStorage.setItem('re-osm-'+k,JSON.stringify(v))}catch(e2){}}}};
+const IDB={db:null,async open(){if(this.db)return this.db;return this.db=await new Promise((res,rej)=>{try{const q=indexedDB.open('robot-maint-plan',1);q.onupgradeneeded=()=>q.result.createObjectStore('areas');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})},
+  async get(k){try{const d=await this.open();return await new Promise(r=>{const t=d.transaction('areas').objectStore('areas').get(k);t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)})}catch(e){try{const c=localStorage.getItem('pm-osm-'+k);return c?JSON.parse(c):null}catch(e2){return null}}},
+  async set(k,v){try{const d=await this.open();await new Promise(r=>{const t=d.transaction('areas','readwrite').objectStore('areas').put(v,k);t.onsuccess=r;t.onerror=r})}catch(e){try{localStorage.setItem('pm-osm-'+k,JSON.stringify(v))}catch(e2){}}}};
 const embedded=()=>window.EMBED&&Array.isArray(window.EMBED.areas)?window.EMBED.areas:[];
 embedded().forEach(o=>{if(!AREAS[o.key])AREAS[o.key]={...(o.area||{}),n:(o.area&&o.area.n)||o.name,c:(o.area&&o.area.c)||o.segs[0].geo[0],fav:1,why:'보고용 파일에 내장된 지역'}});
 async function loadArea(key,force,onStep){

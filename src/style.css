@@ -787,3 +787,4 @@ body.brief #attr{right:476px;bottom:8px}
 
 /* 정비 지원 */
 .simstrip{display:flex;align-items:center;gap:14px;padding:10px 18px;font-size:14px;flex:none}.simstrip .tag{flex:none}
+.pgrp{cursor:pointer;padding:6px 14px;border-radius:8px;border:1px solid transparent}.pgrp.on{border-color:var(--accent);background:rgba(63,114,216,.08)}
