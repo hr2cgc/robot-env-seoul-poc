@@ -9,7 +9,7 @@ const ROBOTS=[
    note:'산업통상자원부 실외이동로봇 운행안전인증 시험항목 중 동적 안정성(경사로 5° 이상 주행, 단차 30mm 이상 통과)을 경로 판정 기준으로 빌려 쓴 참고값입니다. 인증 시험은 로봇의 성능을 보는 것이며, 이 분석은 운행안전인증 적합 여부를 판정하지 않습니다. 통행 폭 1.0m는 근거 없는 가정값입니다.'},
   {k:'custom',n:'직접 입력',tag:'사용자 입력',w:null,s:null,d:null,note:'도입 예정 로봇의 제원을 직접 입력합니다.'}];
 const PURPOSES=[
-  {k:'fix',n:'보도·가로시설물 정비 검토',bg:'보도·가로시설물 정비를 계획할 때, 로봇 운행을 가로막는 제약 구간과 정비 우선순위를 함께 검토하기 위함'},
+  {k:'fix',n:'보도·가로시설물 정비 검토',bg:'보도·가로시설물 정비를 계획할 때, 로봇 운행을 가로막는 제약 구간과 정비 검토 대상을 함께 확인하기 위함'},
   {k:'pilot',n:'로봇 운행 구간 주변 정비 검토',bg:'로봇이 다니거나 다닐 예정인 공간 주변에서 정비 전후 운행환경 변화를 검토하기 위함'},
   {k:'expand',n:'자치구별 운행환경 비교',bg:'같은 운행조건으로 서울시·자치구 단위 운행환경을 비교하기 위함'}];
 const REQ_ORGS=()=>['서울특별시 보행환경개선과','서울특별시 (기타 부서)','서울시설공단'].concat(GU.map(g=>g[0]));
@@ -27,7 +27,7 @@ function pgRequest(){
   const sel=(id,opts,v)=>`<select class="field" id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
   const num=(id,v,u,st,lab)=>`<label class="rq-num"><span>${lab}</span><span class="rq-in"><input class="field" id="${id}" type="number" step="${st}" value="${v??''}" ${d.robot==='custom'?'':'readonly'}><em>${u}</em></span></label>`;
   return shell([['분석 신청']],'정비 검토 분석 신청',
-   '대상지와 로봇 운행조건을 정하면 운행 제약 구간, 정비 우선순위, 정비 전후 비교(시뮬레이션)를 산출합니다.',
+   '대상지와 로봇 운행조건을 정하면 운행 제약 구간, 정비 검토 목록, 정비 전후 비교(시뮬레이션)를 산출합니다.',
    `<button class="btn" data-go="#/history">분석 이력</button>`,
    `<div class="rq">
     <div class="blk rq-form">
@@ -47,7 +47,7 @@ function pgRequest(){
     <div class="rq-side">
      <div class="blk rq-card"><div class="h2">최근 분석 <a class="lnk" data-go="#/history">전체 보기</a></div>
       ${S.reqs.length?`<div class="rq-recent">${S.reqs.slice(0,4).map(r=>`<button class="rq-ri" data-act="openReq" data-arg="${r.id}"><b>${esc(r.areaName)}</b><span>${esc(r.org)} · ${esc(purposeOf(r.purpose).n)}</span><small>${r.at} · 조건 충족 ${r.go}곳 · 추가 확인 ${r.cond}곳</small></button>`).join('')}</div>`:'<p class="rq-note" style="margin-top:10px">아직 실행한 분석이 없습니다.</p>'}</div>
-     ${cur?`<div class="blk rq-card"><div class="h2">현재 결과</div><p class="rq-note" style="margin-top:8px">${esc(cur.areaName)} · ${esc(robotOf(cur.robot).n)}</p><div class="btns" style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-go="#/priority">정비 우선순위</button><button class="btn sm" data-go="#/scenarios">정비 전후 비교</button></div></div>`:''}
+     ${cur?`<div class="blk rq-card"><div class="h2">현재 결과</div><p class="rq-note" style="margin-top:8px">${esc(cur.areaName)} · ${esc(robotOf(cur.robot).n)}</p><div class="btns" style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-go="#/priority">정비 검토 목록</button><button class="btn sm" data-go="#/scenarios">정비 전후 비교</button></div></div>`:''}
     </div></div>`)}
 function rqRead(){const d=S.reqDraft,v=id=>$('#'+id)?$('#'+id).value:null;
   d.org=v('rqOrg')||d.org;d.purpose=v('rqPur')||d.purpose;d.area=v('rqArea')||d.area;d.minLen=+(v('rqLen')||d.minLen);

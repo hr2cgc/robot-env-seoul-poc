@@ -36,7 +36,7 @@ function updBrief(){
    <section><h3>정비를 가정하면 <span>시뮬레이션 · ${mods.length?mods.map(m=>modName(m,1)).join(' · '):'정비 가정 없음'}</span></h3>
     ${mods.length?`<div class="bf-cmp"><div><small>조건 충족 후보지</small><b>${fmtN(go.length)}<i>→</i>${fmtN(nGo(aft.sites))}<em>곳</em></b></div><div><small>충족 구간 총연장</small><b>${fmtL(cur.km)}<i>→</i>${fmtL(aftC.km)}</b></div><div><small>최대 충족 연결망</small><b>${fmtL(cur.largest)}<i>→</i>${fmtL(aftC.largest)}</b></div></div>`:'<div class="bf-note">정비 전후 비교 화면에서 정비 가정을 고르면 여기에도 같은 조건으로 표시됩니다.</div>'}
     ${mods.length?'<div class="bf-note">정비를 가정한 시뮬레이션 결과이며 현재 상태가 아닙니다. 공사 가능 여부와 비용은 포함하지 않았습니다. 연결망 연장은 실제 연속 운행거리가 아닙니다.</div>':''}</section>
-   <section><h3>다음 단계</h3><ol class="bf-steps"><li><b>관리 주체 확인</b> 우선순위 상위 구간의 실제 관리기관(도로·공원 등) 확인</li><li><b>정비 대상지 대조</b> 진행 중인 보도·가로시설물 정비 대상지와 겹치는지 확인</li><li><b>현장 확인</b> 후보지 안 샘플·추정·결측 항목이 있는 ${fmtN(vN)}구간(우선 조사 ${fmtN(need)}구간)</li></ol></section>`;
+   <section><h3>다음 단계</h3><ol class="bf-steps"><li><b>관리 주체 확인</b> 정비 검토 목록 상위 구간의 실제 관리기관(도로·공원 등) 확인</li><li><b>정비 대상지 대조</b> 진행 중인 보도·가로시설물 정비 대상지와 겹치는지 확인</li><li><b>현장 확인</b> 후보지 안 샘플·추정·결측 항목이 있는 ${fmtN(vN)}구간(우선 조사 ${fmtN(need)}구간)</li></ol></section>`;
   bfMapCtl();
   drawMap(cur,[],cur);
   if(S._bfFocus&&siteByRid(S.site)){setTimeout(()=>bfFly(S.site),60);return}

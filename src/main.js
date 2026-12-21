@@ -79,7 +79,7 @@ const ACT={
   select:id=>{if(S.sel===id&&route().p[0]==='analysis'){S.sel=null;updAnalysis();return}selectSeg(id);if(route().p[0]==='analysis'){flySeg(id);const el=$(`.item[data-id="${id}"]`);el&&el.scrollIntoView({block:'nearest'})}},
   layer:k=>{S.layers[k]=S.layers[k]===false;$$('#maplegend .lyr').forEach(e=>{const kk=e.dataset.arg,v=S.layers[kk]!==false;e.setAttribute('aria-checked',v);e.querySelector('.cb').classList.toggle('on',v)});if(k!=='robot')updAnalysis()},
   filter:k=>{S.filter=k;updAnalysis()},
-  scenToggle:k=>{if(k==='pick'&&!(S.fixIds||[]).length){toast('정비 우선순위에서 구간을 먼저 골라 주세요');return}S.scen[k]=!S.scen[k];render()},
+  scenToggle:k=>{if(k==='pick'&&!(S.fixIds||[]).length){toast('정비 검토 목록에서 구간을 먼저 골라 주세요');return}S.scen[k]=!S.scen[k];render()},
   togFix:id=>{const a=S.fixIds||(S.fixIds=[]),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);S.scen.pick=a.length>0;MEMO.clear();toast(i>=0?'정비 가정에서 뺐습니다':'정비 가정에 넣었습니다 · 정비 전후 비교에 반영');render()},
   fixTop:n=>{const L=prioRows().slice(0,+n);S.fixIds=L.map(x=>x.s.id);S.scen.pick=S.fixIds.length>0;MEMO.clear();toast(L.length?`상위 ${L.length}개 구간을 정비 가정에 넣었습니다`:'제약 구간이 없습니다');render()},
   fixClear:()=>{S.fixIds=[];S.scen.pick=false;MEMO.clear();render()},
