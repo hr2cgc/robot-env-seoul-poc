@@ -4,7 +4,7 @@ name: 앱 배포
 # 데이터는 data/ 에 커밋된 것을 그대로 쓴다(없으면 앱이 지역별 실시간 조회로 동작).
 on:
   push:
-    branches: [main]
+    branches: [main, testbed-sba]
   workflow_dispatch:
   workflow_run:   # 데이터 커밋(봇)은 push 이벤트를 만들지 않으므로 데이터 작업 완료 후 다시 배포
     workflows: ['서울 보행 데이터 갱신', '서울 보행 데이터 빠른 생성']
@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 루트(/)는 항상 main 기준 — testbed-sba 푸시로 실행돼도 루트 내용은 바뀌지 않음
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -47,6 +49,17 @@ jobs:
           (cd /tmp/prev && node tools/build-app.mjs "$GITHUB_WORKSPACE/_site/prev/index.html")
           grep -q '로봇운행 적합지역 분석' _site/prev/index.html
           if [ -d data ]; then cp -r data _site/prev/data; fi
+      - name: 테스트베드 실증지 사전검토 데모 (testbed-sba → /testbed/)
+        run: |
+          if git fetch --depth 1 origin testbed-sba; then
+            git worktree add /tmp/testbed FETCH_HEAD
+            mkdir -p _site/testbed
+            (cd /tmp/testbed && node tools/build-app.mjs "$GITHUB_WORKSPACE/_site/testbed/index.html")
+            grep -q '실외이동로봇 실증지 사전검토' _site/testbed/index.html
+            if [ -d data ]; then cp -r data _site/testbed/data; fi
+          else
+            echo "testbed-sba 브랜치 없음 — /testbed/ 생략"
+          fi
       - name: gh-pages 브랜치에 게시
         uses: peaceiris/actions-gh-pages@v4
         with:
