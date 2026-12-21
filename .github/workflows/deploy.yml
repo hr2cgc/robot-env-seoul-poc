@@ -44,7 +44,8 @@ jobs:
           git fetch --depth 1 origin backup-poc-v2
           git worktree add /tmp/prev FETCH_HEAD
           mkdir -p _site/prev
-          node /tmp/prev/tools/build-app.mjs _site/prev/index.html
+          (cd /tmp/prev && node tools/build-app.mjs "$GITHUB_WORKSPACE/_site/prev/index.html")
+          grep -q '로봇운행 적합지역 분석' _site/prev/index.html
           if [ -d data ]; then cp -r data _site/prev/data; fi
       - name: gh-pages 브랜치에 게시
         uses: peaceiris/actions-gh-pages@v4
