@@ -59,6 +59,8 @@ function addSegLayers(map,fc){map._segHash=null;
   map.addLayer({id:'range-line',type:'line',source:'range',paint:{'line-color':c.halo,'line-width':1.5,'line-dasharray':[3,3],'line-opacity':.7}});
   map.addSource('excl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addLayer({id:'excl-line',type:'line',source:'excl',paint:{'line-color':'#8C9BAE','line-width':['interpolate',['linear'],['zoom'],14,1,19,3],'line-dasharray':[1,2],'line-opacity':.55}});
+  map.addSource('route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'route-line',type:'line',source:'route',layout:cap,paint:{'line-color':'#6FA8FF','line-width':zw(10,30),'line-opacity':.42}});
   map.addSource('segs',{type:'geojson',data:fc});
   map.addLayer({id:'site-zone',type:'line',source:'segs',filter:['!=',['get','site'],''],layout:cap,paint:{'line-color':['match',['get','sst'],'go',c.ok,c.unk],'line-width':['interpolate',['linear'],['zoom'],10,4,14,16,19,48],'line-opacity':['interpolate',['linear'],['zoom'],11.5,0,13,['case',['==',['get','ssel'],1],.22,['==',['get','sst'],'go'],.10,.06]]}});
   if(false)map.addLayer({id:'seg-halo',type:'line',source:'segs',layout:cap,paint:{'line-color':col,'line-width':zw(8,26),'line-blur':6,'line-opacity':['interpolate',['linear'],['zoom'],12,0,15,['*',.35,['get','op']]]}});
@@ -78,7 +80,7 @@ function initLeaflet(){
   LBASEK=curBase();
   LM.on('style.load',onStyle);
   LM.on('move',()=>requestAnimationFrame(positionCallout));
-  LM.on('click',e=>{if(!LREADY||!LM.getLayer('seg-hit'))return;const f=LM.queryRenderedFeatures(e.point,{layers:['seg-hit']});if(f.length)selectSeg(f[0].properties.id,true);else if(route().p[0]==='analysis'&&S.sel){S.sel=null;updAnalysis()}else if(route().p[0]==='sites'&&S.site){S._noSite=true;S.site=null;S._flySite=null;updSites()}});
+  LM.on('click',e=>{if(!LREADY||!LM.getLayer('seg-hit'))return;const f=LM.queryRenderedFeatures(e.point,{layers:['seg-hit']});if(f.length){if(tbMapClick(f[0].properties.id))return;selectSeg(f[0].properties.id,true)}else if(route().p[0]==='analysis'&&S.sel){S.sel=null;updAnalysis()}else if(route().p[0]==='sites'&&S.site){S._noSite=true;S.site=null;S._flySite=null;updSites()}});
   LM.on('mousemove',e=>{if(!LREADY||!LM.getLayer('seg-hit'))return;LM.getCanvas().style.cursor=LM.queryRenderedFeatures(e.point,{layers:['seg-hit']}).length?'pointer':''});
   LM.on('sourcedata',e=>{if(e.sourceId==='om'&&e.tile)S._omOK=true});
   LM.on('error',e=>{if(e.sourceId!=='om'&&!/openfreemap/.test(String(e.error&&e.error.message)))return;S._omErr=(S._omErr||0)+1;
@@ -102,10 +104,11 @@ function renderData(){
   const items=SEGS.filter(s=>S.layers[cur.res[s.id].st]).map(s=>{const si=sm&&sm[s.id];return {seg:s,st:cur.res[s.id].st,flow:S.layers.flow&&lg.has(s.id),sel:!SM&&s.id===S.sel,chg:mods.length&&bef.res[s.id].st!==cur.res[s.id].st,op:SM&&!si?.35:1,site:si?si.key:'',sst:si?si.status:'',ssel:si&&(route().p[0]!=='brief'||S._bfFocus)&&si.rid===S.site}});
   {let h=items.length;const sc={ok:1,bad:2,unk:3};for(let i=0;i<items.length;i++){const it=items[i];h=(h*31+(sc[it.st]||0)*1+(it.flow?4:0)+(it.sel?8:0)+(it.chg?16:0)+(it.ssel?32:0)+(it.op<1?64:0)+(it.sst==='go'?128:it.sst?256:0)+(it.site?it.site.charCodeAt(0)+it.site.length*7:0))|0}
    if(LM._segHash!==h){LM.getSource('segs').setData(segFC(items));LM._segHash=h}}/* 같은 내용이면 지도 데이터 재전송 생략 */
+  if(LM.getSource('route'))LM.getSource('route').setData(tbRouteFC());
   robotPool(items);robotsInit();
   LM.getSource('excl').setData(segFC(EXCL.map(s=>({seg:s,st:'x'}))));
-  const bb=DS.key==='seoul:all'?(S.scope&&S.scope.bbox||null):(DS.area&&DS.area.bbox&&DS.range!=='admin'?DS.area.bbox:null);LM.getSource('range').setData({type:'FeatureCollection',features:bb?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[bb[1],bb[0]],[bb[3],bb[0]],[bb[3],bb[2]],[bb[1],bb[2]],[bb[1],bb[0]]]}}]:(S.scope&&S.scope.corr&&CORR[S.scope.corr]?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:CORR[S.scope.corr].line.map(p=>[p[1],p[0]])}}]:[])});
-  LMK.forEach(m=>m.remove());LMK=[];
+  const bb=DS.key==='seoul:all'?(S.scope&&S.scope.bbox||null):(DS.area&&DS.area.bbox&&DS.range!=='admin'?DS.area.bbox:null);LM.getSource('range').setData({type:'FeatureCollection',features:bb?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[bb[1],bb[0]],[bb[3],bb[0]],[bb[3],bb[2]],[bb[1],bb[2]],[bb[1],bb[0]]]}}]:(S.scope&&S.scope.poly?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:S.scope.poly.map(p=>[p[1],p[0]])}}]:S.scope&&S.scope.corr&&CORR[S.scope.corr]?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:CORR[S.scope.corr].line.map(p=>[p[1],p[0]])}}]:[])});
+  LMK.forEach(m=>m.remove());LMK=[];tbMarks(LM,LMK);
   if(SM){siteMarkers(LM,LMK);$('#callout').style.display='none';return}
   const nb=SEGS.filter(s=>cur.res[s.id].st==='bad').length;
   if(nb<=250)SEGS.forEach(s=>{const st=cur.res[s.id].st;if(st!=='bad'||!S.layers.bad||s.id===S.sel)return;const m=midOf(s);LMK.push(new maplibregl.Marker({element:hexEl(st,s.id),anchor:'bottom',offset:[0,-2]}).setLngLat([m[1],m[0]]).addTo(LM))});

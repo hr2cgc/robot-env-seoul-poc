@@ -1,6 +1,6 @@
 /* ============ shell / router ============ */
-const NAV=[['request','분석 신청','#/request'],['brief','종합 현황','#/brief'],['fit','운행환경 분석','#/sites'],['priority','정비 검토 목록','#/priority'],['scenarios','정비 전후 비교','#/scenarios'],['districts','자치구 현황','#/districts'],['history','분석 이력','#/history']];
-const GONE={compare:'#/analysis',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
+const NAV=[['task','실증과제','#/task'],['places','실증장소','#/places'],['compare','후보지 비교','#/compare'],['route','운행환경 분석','#/route'],['field','현장 확인','#/field'],['improve','환경 개선 검토','#/improve'],['review','사전검토서','#/review']];
+const GONE={request:'#/task',brief:'#/review',districts:'#/places',history:'#/task',scenario:'#/scenarios',bench:'#/sites',data:'#/sites',reports:'#/sites',states:'#/sites',setup:'#/sites'};
 function route(){const h=(location.hash.slice(1)||'/sites').split('?');const p=h[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});const q=new URLSearchParams(h[1]||'');return {p,q}}
 function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=NAV.map(n=>`<a data-k="${n[0]}" data-t="${n[1]}" data-go="${n[2]}">${n[1]}</a>`).join('')+'<i class="nav-ind"></i>'}
   const on=nv.querySelector(`a[data-k="${k}"]`),ind=nv.querySelector('.nav-ind');nv.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a===on));
@@ -9,15 +9,23 @@ function navSet(k){const nv=$('#navs');if(!nv.querySelector('a')){nv.innerHTML=N
   if(!ind.dataset.ready){ind.style.transition='none';place();void ind.offsetWidth;ind.style.transition='';ind.dataset.ready=1}else place()}
 function render(){
   miniReset();
-  const {p,q}=route(),pg=p[0]||'sites',$pg=$('#page');
+  const {p,q}=route(),pg=p[0]||'task',$pg=$('#page');
   if(GONE[pg]){location.replace(GONE[pg]);if(pg==='data'||pg==='bench')setTimeout(guideModal,300);return}
-  const map=pg==='analysis'||pg==='sites'||pg==='brief';document.body.classList.toggle('brief',pg==='brief');if(!map){$('#map').style.display='none';$('#lmap').style.visibility='hidden'}else $('#lmap').style.visibility='';
-  const navKey=({sites:'fit',analysis:'fit',segment:'fit',site:'fit',survey:'fit',report:'fit'})[pg]||pg;
+  const map=pg==='analysis'||pg==='sites'||pg==='route';document.body.classList.toggle('brief',pg==='brief');if(!map){$('#map').style.display='none';$('#lmap').style.visibility='hidden'}else $('#lmap').style.visibility='';
+  const navKey=({sites:'route',analysis:'route',segment:'route',site:'route',survey:'field',report:'review',priority:'improve',scenarios:'improve',mock:'task'})[pg]||pg;
   navSet(navKey);
-  const mb=$('#modeBadge');if(mb){const ml=modeLabel();mb.className='mbadge';mb.innerHTML=`<b>${ml[0]}</b><span>${S.dataMode==='real'&&DS.kind==='real'?'샘플값 없음 · 없는 값은 미확인':'폭·단차·장애물 샘플값 포함'}</span>`;mb.title=ml[1]}
+  const mb=$('#modeBadge');if(mb){const ml=modeLabel();mb.className='mbadge';mb.innerHTML=`<b>${ml[0]}</b><span>${S.dataMode==='real'&&DS.kind==='real'?'공개데이터만 · 없는 값은 확인 불가':'가상 실측값 포함 · 실제 조사값 아님'}</span>`;mb.title=ml[1]}
   persistSurvey();
   let h;
   switch(pg){
+    case 'task':h=pgTask();break;
+    case 'places':h=pgPlaces();break;
+    case 'compare':h=pgCompare();break;
+    case 'route':h=pgRoute();break;
+    case 'field':h=pgField(q.get('tab'));break;
+    case 'improve':h=pgImprove();break;
+    case 'review':h=pgReview();break;
+    case 'mock':h=pgMock();break;
     case 'sites':h=pgSites();break;
     case 'brief':h=pgBrief();break;
     case 'site':h=pgSiteDetail(p[1]);break;
@@ -34,7 +42,8 @@ function render(){
   }
   const pgChanged=S._lastPg!==pg;S._lastPg=pg;
   $pg.innerHTML=h;$pg.classList.toggle('mapmode',map);if(pgChanged){$pg.classList.remove('pgin');void $pg.offsetWidth;$pg.classList.add('pgin')}
-  if(pg==='brief'){S._briefFit=null;S._bfFocus=false;updBrief()}
+  if(pg==='route'){S._flySite=null;updRoute();if(S._tbFitFor!==TB.place+'|'+SEGS.length&&tbReady()){S._tbFitFor=TB.place+'|'+SEGS.length;fitData()}}
+  else if(pg==='brief'){S._briefFit=null;S._bfFocus=false;updBrief()}
   else if(pg==='sites'){S._flySite=null;updSites();searchBind()}
   else if(map){updAnalysis();searchBind();const sl=$('#sortSel');sl.onchange=()=>{S.sort=sl.value;updAnalysis()};
     const el=$(`.item[data-id="${S.sel}"]`);el&&el.scrollIntoView({block:'nearest'})}
@@ -42,8 +51,8 @@ function render(){
   if(pg==='request'){const ra=$('#rqArea');if(ra)ra.onchange=()=>{rqRead();render()}}
 }
 const DEMO=DS;
-function saveUi(){try{localStorage.setItem('pm-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}
-function loadUi(){try{const u=JSON.parse(localStorage.getItem('pm-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='real';S.pitch=0;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
+function saveUi(){try{localStorage.setItem('tb-ui',JSON.stringify({view:S.view,base:S.base,area:S.areaKey,vkey:S.vkey,dataMode:S.dataMode,pitch:S.pitch,spaceTypes:S.spaceTypes}))}catch(e){}}
+function loadUi(){try{const u=JSON.parse(localStorage.getItem('tb-ui')||'{}');if(u.view)S.view=u.view;if(u.base)S.base=u.base;if(u.area&&AREAS[u.area]&&!u.area.startsWith('view:'))S.areaKey=u.area;if(u.vkey)S.vkey=u.vkey;S.dataMode='real';S.pitch=0;if(u.spaceTypes)S.spaceTypes={...S.spaceTypes,...u.spaceTypes};if(!['basic','street','sat'].includes(S.base))S.base='basic'}catch(e){}}
 function pill(html,kind){const p=$('#loadpill');if(!p)return;if(!html){p.style.display='none';return}p.className='lp '+(kind||'');p.innerHTML=html;p.style.display='flex'}
 async function flow(key,force,noNav){
   const tok=++S._loadTok,t0=Date.now();
@@ -75,7 +84,7 @@ async function makeReportFile(){
   a.download=`robot-env-report-${(areas.find(d=>d.key===pack.first)||areas[0]).name.replace(/[^0-9A-Za-z가-힣_-]+/g,'_')}.html`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
   toast(`보고용 파일을 저장했습니다 · 지역 ${areas.length}곳 내장 · 이 파일은 열자마자 바로 뜹니다`)}
 const ACT={
-  dataMode:m=>{setDataMode(m==='real'?'real':'demo');render()},
+  dataMode:m=>{setDataMode(m==='real'?'real':'demo');tbSave();render()},
   select:id=>{if(S.sel===id&&route().p[0]==='analysis'){S.sel=null;updAnalysis();return}selectSeg(id);if(route().p[0]==='analysis'){flySeg(id);const el=$(`.item[data-id="${id}"]`);el&&el.scrollIntoView({block:'nearest'})}},
   layer:k=>{S.layers[k]=S.layers[k]===false;$$('#maplegend .lyr').forEach(e=>{const kk=e.dataset.arg,v=S.layers[kk]!==false;e.setAttribute('aria-checked',v);e.querySelector('.cb').classList.toggle('on',v)});if(k!=='robot')updAnalysis()},
   filter:k=>{S.filter=k;updAnalysis()},
@@ -150,6 +159,7 @@ async function boot(){
   document.addEventListener('click',e=>{if(!e.target.closest('#settingsBtn')&&!e.target.closest('#pop')&&!e.target.closest('[data-act="theme"]'))$('#pop').classList.remove('on')});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&route().p[0]==='brief'){location.hash='#/sites';return}if(e.key==='Escape'){closeModal();$('#pop').classList.remove('on')}});
   document.addEventListener('change',e=>{
+    if(e.target.dataset&&e.target.dataset.tb){tbChange(e.target);return}
     if(e.target.dataset&&e.target.dataset.crit){setCrit(e.target.dataset.crit,parseFloat(e.target.value));return}
     if(e.target.dataset&&e.target.dataset.sel==='area'&&e.target.value){ACT.area(e.target.value);return}
     if(e.target.dataset&&e.target.dataset.sel==='base'){S.base=e.target.value;saveUi();applyBase();return}
@@ -161,15 +171,15 @@ async function boot(){
         REAL[key]=ds;S._loadTok++;S.areaKey=key;S.view='map';useDataset(ds);location.hash='#/sites';render();initLeaflet();applyBase();fitData();toast(`${o.name} 데이터를 불러왔습니다 (${o.segs.length.toLocaleString()}개 구간)`)}catch(err){toast('불러오지 못했습니다: '+err.message)}};rd.readAsText(f)}
     if(e.target.id==='csvIn'&&e.target.files[0]){const f=e.target.files[0],rd=new FileReader();rd.onload=()=>{S.setup.csv=analyzeCSV(String(rd.result),f.name);render()};rd.readAsText(f);e.target.value=''}
     if(e.target.dataset&&e.target.dataset.bind){const k=e.target.dataset.bind,v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;S.preset=['snow','patrol','clean'].find(p=>PRESETS[p].w===S.w&&PRESETS[p].s===S.s&&PRESETS[p].d===S.d)||'custom';render()}}});
-  $('#brand').onclick=()=>{location.hash='#/sites'};
+  $('#brand').onclick=()=>{location.hash='#/task'};
   loadUi();
   const emb=embedded();
   if(emb.length){try{Object.entries(window.EMBED.surveyBy||{}).forEach(([k,v])=>{if(!S.surveyBy[k])S.surveyBy[k]=v})}catch(e){}
     S.areaKey=AREAS[S.areaKey]&&emb.some(o=>o.key===S.areaKey)?S.areaKey:window.EMBED.first||emb[0].key;if(window.EMBED.base)S.base=window.EMBED.base;
-    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData();return}
-  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/request');S.view='iso';S._seoulLoading=true;useDataset(DEMO);$('#boot').style.display='none';$('#lmap').style.display='block';initLeaflet();applyBase();render();const tok=++S._loadTok;
+    const ds=await loadArea(S.areaKey);S.view='map';useDataset(ds);$('#boot').style.display='none';if(!location.hash)location.hash='#/task';render();initLeaflet();applyBase();fitData();return}
+  if(canStatic()){if(!location.hash)history.replaceState(null,'','#/task');S.view='iso';S._seoulLoading=true;useDataset(DEMO);$('#boot').style.display='none';$('#lmap').style.display='block';initLeaflet();applyBase();render();const tok=++S._loadTok;
     try{const ds=await loadSeoul((d,n)=>{if(tok===S._loadTok)pill(`<span class="spin sm"></span><b>서울 25개 구 데이터</b><span class="mono">${d}/${n}</span>`)});
-      if(tok===S._loadTok){pill(null);S._seoulLoading=false;S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/request';render();initLeaflet();applyBase();fitData()}
+      if(tok===S._loadTok){pill(null);S._seoulLoading=false;S.view='map';useDataset(ds);S.scope=null;S.areaKey='scope:all';applySpace();tbEnsure();BASE=compute({w:1.2,s:5,d:2.0},[]);if(!location.hash)location.hash='#/task';render();initLeaflet();applyBase();fitData()}
       return}catch(e){pill(null);S._seoulLoading=false;S.staticFailed=true;if(route().p[0]==='brief')render()}}
   const wantMap=S.view==='map';S.view='iso';useDataset(DEMO);$('#boot').style.display='none';render();
   if(wantMap)flow(S.areaKey,false,true);

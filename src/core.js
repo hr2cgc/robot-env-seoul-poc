@@ -6,7 +6,7 @@ const SEGS=[],BYID={};
 let DS={kind:'demo',name:'서울 중구·종로구 일대(가상)',notes:D.notes,segs:D.segs,scen:D.scen};
 function setSegs(a){SEGS.length=0;a.forEach(s=>SEGS.push(s));Object.keys(BYID).forEach(k=>delete BYID[k]);SEGS.forEach(s=>BYID[s.id]=s)}
 setSegs(D.segs);
-const ST={ok:'충족',bad:'제약',unk:'미확인'};
+const ST={ok:'충족',bad:'제약',unk:'확인 불가'};
 const PRESETS={
   snow:{name:'제설',w:1.2,s:5,d:2.0,why:'눈·결빙 노면과 적설 시 유효 폭 감소를 고려한 보수적 가정'},
   patrol:{name:'순찰',w:1.0,s:6,d:2.0,why:'소형 차체 기반, 상대적으로 좁은 보도·완만한 경사 대응 가정'},
@@ -21,7 +21,7 @@ const SCEN=[
 const S={preset:'snow',w:1.2,s:5,d:2.0,filter:'all',sel:'B-07',sort:'id',
   scen:{width:false,step:false,slope:false,obstacle:false,pick:false},fixIds:[],mgrF:'all',scTab:'cmp',cmp:['A-01','B-07','C-12'],
   survey:{},memos:{},extraHist:{},reports:[],cart:[],theme:'dark',size:'base',simError:false,layers:{ok:true,bad:true,unk:true,flow:false},view:'map',base:'basic',pitch:0,spaceTypes:{sidewalk:true,plaza:true,park:true,trail:false},dataMode:'real',_loadTok:0,areaKey:'fav:cgc',vkey:'',saved:null,page:null};
-try{const t=localStorage.getItem('pm-theme'),z=localStorage.getItem('pm-size');if(t)S.theme=t;if(z)S.size=z}catch(e){}
+try{const t=localStorage.getItem('tb-theme'),z=localStorage.getItem('tb-size');if(t)S.theme=t;if(z)S.size=z}catch(e){}
 const crit=()=>({w:S.w,s:S.s,d:S.d});
 const activeMods=(m=S.scen)=>Object.keys(m).filter(k=>m[k]&&(k!=='pick'||(S.fixIds&&S.fixIds.length)));
 function setTargets(){}
@@ -29,11 +29,11 @@ function scenTargets(key,c=crit()){return SEGS.filter(s=>{const v=effVals(s,[],c
   return key==='width'?(v.w!=null&&v.w<c.w-1e-9):key==='step'?(v.d==null||v.d>c.d+1e-9):key==='slope'?(v.s!=null&&v.s>c.s+1e-9):v.o==='있음'}).map(s=>s.id)}
 SCEN.forEach(x=>Object.defineProperty(x,'targets',{get(){return scenTargets(x.key)},configurable:true}));
 D.segs.forEach(s=>{s.src={};['w','s','d','o'].forEach(k=>s.src[k]=s[k]==null?null:'demo')});
-const TRK={field:4,obs:3,est:2,plan:1,demo:0};
-const SRCL={field:'현장 실측',obs:'확보',est:'추정',plan:'계획값',demo:'샘플'};
+const TRK={field:4,vfield:4,obs:3,est:2,plan:1,demo:0};
+const SRCL={field:'현장 실측',vfield:'가상 실측',obs:'확보',est:'추정',plan:'계획값',demo:'샘플'};
 function effVals(seg,mods=[],c=crit()){
-  const sv=S.survey[seg.id]||{},src={},v={p:seg.p},E=1e-9;
-  ['w','s','d','o'].forEach(k=>{if(sv[k]!==undefined&&sv[k]!==null){v[k]=sv[k];src[k]='field'}else{v[k]=seg[k]??null;src[k]=v[k]==null?null:((seg.src&&seg.src[k])||'demo')}});
+  const sv=S.survey[seg.id]||{},vs=(S.dataMode==='demo'&&typeof TB!=='undefined'&&TB.vs[seg.id])||{},src={},v={p:seg.p},E=1e-9;
+  ['w','s','d','o'].forEach(k=>{if(sv[k]!==undefined&&sv[k]!==null){v[k]=sv[k];src[k]='field'}else if(vs[k]!=null){v[k]=vs[k];src[k]='vfield'}else{v[k]=seg[k]??null;src[k]=v[k]==null?null:((seg.src&&seg.src[k])||'demo')}});
   if(mods.includes('width')&&v.w!=null&&v.w<c.w-E){v.w=Math.round((v.w+0.3)*10)/10;src.w='plan'}
   if(mods.includes('step')){const t=Math.max(0,Math.round((c.d-0.5)*10)/10);if(v.d==null){v.d=t;src.d='plan'}else if(v.d>c.d+E){v.d=Math.min(v.d,t);src.d='plan'}}
   if(mods.includes('slope')&&v.s!=null&&v.s>c.s+E){v.s=Math.min(v.s,Math.max(0,Math.round((c.s-0.5)*10)/10));src.s='plan'}
@@ -60,9 +60,9 @@ function reason(r,c=crit()){
   if(r.st==='ok')return r.near?`기준 근접 · 폭 ${r.v.w.toFixed(1)}m`:`충족 · 폭 ${r.v.w.toFixed(1)}m`;
   if(r.st==='bad'){const a=r.fails.map(f=>f.k==='w'?`폭 −${Math.abs(f.diff).toFixed(1)}m`:f.k==='s'?`경사 +${f.diff.toFixed(1)}%p 초과`:f.k==='d'?`단차 +${f.diff.toFixed(1)}cm 초과`:'장애물 있음');
     return a.join(' · ')+(r.near?' · 기준 근접':'')}
-  return r.unks.length>=4?'전부 미확인':r.unks.map(k=>KN[k]).join('·')+' 미확인';
+  return r.unks.length>=4?'전부 확인 불가':r.unks.map(k=>KN[k]).join('·')+' 확인 불가';
 }
-const MEMO=new Map();function memoKey(tag,c,mods){return tag+'|'+JSON.stringify(c)+'|'+JSON.stringify(mods)+'|'+JSON.stringify(S.survey)+'|'+SEGS.length+'|'+(SEGS[0]&&SEGS[0].id)+'|'+(SEGS[SEGS.length-1]&&SEGS[SEGS.length-1].id)+'|'+S.dataMode+'|'+S.minLen+'|'+(mods.includes('pick')?(S.fixIds||[]).join(','):'')}
+const MEMO=new Map();function memoKey(tag,c,mods){return tag+'|'+JSON.stringify(c)+'|'+JSON.stringify(mods)+'|'+JSON.stringify(S.survey)+'|'+SEGS.length+'|'+(SEGS[0]&&SEGS[0].id)+'|'+(SEGS[SEGS.length-1]&&SEGS[SEGS.length-1].id)+'|'+S.dataMode+(S.dataMode==='demo'&&typeof TB!=='undefined'?JSON.stringify(TB.vs):'')+'|'+S.minLen+'|'+(mods.includes('pick')?(S.fixIds||[]).join(','):'')}
 function memo(tag,c,mods,fn){const k=memoKey(tag,c,mods);if(MEMO.has(k))return MEMO.get(k);const v=fn();MEMO.set(k,v);if(MEMO.size>12)MEMO.delete(MEMO.keys().next().value);return v}
 function compute(c=crit(),mods=[]){return memo('c',c,mods,()=>compute0(c,mods))}
 function compute0(c,mods){
@@ -93,22 +93,23 @@ let toastT;function toast(msg){if(document.body.classList.contains('brief'))retu
 function modal(html,after){const m=$('#modal');m.innerHTML=`<div class="dlg">${html}</div>`;m.classList.add('on');if(after)after();m.onclick=e=>{if(e.target===m)closeModal()}}
 function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
 function applyTheme(){if(typeof applyBase==='function')setTimeout(()=>{try{applyBase(curBase()==='gray')}catch(e){}},0);document.body.dataset.theme=S.theme;document.documentElement.dataset.theme=S.theme;document.documentElement.dataset.size=S.size;
-  try{localStorage.setItem('pm-theme',S.theme);localStorage.setItem('pm-size',S.size)}catch(e){}}
+  try{localStorage.setItem('tb-theme',S.theme);localStorage.setItem('tb-size',S.size)}catch(e){}}
 function fit(){/* 화면을 꽉 채움: 기준 폭 1920(최소 높이 900) 비율로 축소·확대하고 남는 높이/폭은 레이아웃이 늘어나 채운다 */const s=Math.min(innerWidth/1920,innerHeight/900);const f=$('#fit');f.style.width=(innerWidth/s)+'px';f.style.height=(innerHeight/s)+'px';f.style.transform=`scale(${s})`;f.style.left='0px';f.style.top='0px';if(typeof LM!=='undefined'&&LM)LM.resize()}
 const fmtV=(v,u,dec=1)=>v==null?'<span style="color:var(--unk)">미확인</span>':`${(+v).toFixed(dec)}<small style="font-size:.7em;color:var(--muted);margin-left:2px">${u}</small>`;
 const today=(d=>d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date());
 let BASE=null;
 const KIND={sidewalk:'보도',plaza:'보행자 도로·광장',park:'공원·산책로',trail:'등산로·비포장',steps:'계단·육교',indoor:'실내·지하'};
 let EXCL=[];
-const inScope=s=>{const sc=S.scope;if(!sc)return true;if(sc.corr)return corrHit(s,sc.corr);if(sc.gu)return s.gu===sc.gu;if(sc.bbox){const m=s.geo[Math.floor(s.geo.length/2)],b=sc.bbox;return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}return true};
+function pip(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[0]>p[0])!==(b[0]>p[0])&&p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c}
+const inScope=s=>{const sc=S.scope;if(!sc)return true;if(sc.poly)return pip(s.geo[Math.floor(s.geo.length/2)],sc.poly);if(sc.corr)return corrHit(s,sc.corr);if(sc.gu)return s.gu===sc.gu;if(sc.bbox){const m=s.geo[Math.floor(s.geo.length/2)],b=sc.bbox;return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}return true};
 const isTarget=s=>{const k=s.kind||'sidewalk';return k!=='steps'&&k!=='indoor'&&S.spaceTypes[k]!==false&&inScope(s)};
 function applySpace(){const all=DS.segs;setSegs(all.filter(isTarget));EXCL=all.filter(s=>!isTarget(s)&&inScope(s));S.fixIds=(S.fixIds||[]).filter(i=>BYID[i]);if(!S.fixIds.length)S.scen.pick=false}
 const scopeName=()=>DS.key!=='seoul:all'?DS.name:!S.scope?'서울특별시 전체':S.scope.gu?S.scope.gu:(S.scope.n||'지도 범위');
-S.surveyBy={};try{S.surveyBy=JSON.parse(localStorage.getItem('pm-surveyBy')||'{}')}catch(e){}
+S.surveyBy={};try{S.surveyBy=JSON.parse(localStorage.getItem('tb-surveyBy')||'{}')}catch(e){}
 const dsKey=ds=>ds?(ds.kind==='demo'?'demo':(ds.key||'x')):null;
-function persistSurvey(){if(DS)S.surveyBy[dsKey(DS)]={survey:S.survey,memos:S.memos,hist:S.extraHist};try{localStorage.setItem('pm-surveyBy',JSON.stringify(S.surveyBy))}catch(e){}}
+function persistSurvey(){if(DS)S.surveyBy[dsKey(DS)]={survey:S.survey,memos:S.memos,hist:S.extraHist};try{localStorage.setItem('tb-surveyBy',JSON.stringify(S.surveyBy))}catch(e){}}
 function applyMode(ds){if(ds.kind!=='real')return;ds.segs.forEach(s=>{s.src={};['w','s','d','o'].forEach(k=>{const r=s.rv?s.rv[k]:null;
-  if(r!=null){s[k]=r;s.src[k]=s.rsrc[k]}else if(S.dataMode!=='real'&&s.dv&&s.dv[k]!=null){s[k]=s.dv[k];s.src[k]='demo'}else{s[k]=null;s.src[k]=null}})})}
+  if(r!=null){s[k]=r;s.src[k]=s.rsrc[k]}else{s[k]=null;s.src[k]=null}})})}
 function useDataset(ds){const nw=DS!==ds;if(DS&&nw){persistSurvey();S.scope=null}DS=ds;applyMode(ds);if(nw)S.minLen=ds.kind==='demo'?3000:800;S.site=null;applySpace();
   const sb=S.surveyBy[dsKey(ds)]||{};S.survey=sb.survey||{};S.extraHist=sb.hist||{};S.memos=sb.memos||{};BASE=compute({w:1.2,s:5,d:2.0},[]);S.cart=[];const b=SEGS.find(s=>BASE.res[s.id].st==='bad')||SEGS[0];S.sel=b?b.id:null}
 
@@ -116,6 +117,7 @@ function useDataset(ds){const nw=DS!==ds;if(DS&&nw){persistSurvey();S.scope=null
 const pv=src=>`<span class="pv p-${src||'none'}">${src?SRCL[src]:'미확인'}</span>`;
 function srcDesc(seg,k,src){
   if(src==='field')return '현장 실측 입력값';
+  if(src==='vfield')return '시연 모드에서 넣은 가상 실측값 — 실제 현장조사 결과가 아님';
   if(src==='obs')return seg.role==='seoul'?'업로드 파일의 속성값':(k==='w'?'OpenStreetMap 폭 태그 — 지장물을 뺀 유효 폭은 현장 확인 필요':'OpenStreetMap 태그 값');
   if(src==='est')return '고도 API(약 90m 격자)로 계산한 구간 평균 경사 추정값 — 구간 안의 최대 종단경사는 실측 필요';
   if(src==='plan')return '개선 시나리오 계획값 — 실제 확인값 아님';
@@ -129,8 +131,8 @@ function noteOf(seg){const r=judge(seg),a=[];if(seg.kind&&seg.kind!=='sidewalk')
   return a.length?a.join(' · '):'특이사항 없음'}
 function trustMix(ids,res){const m={real:0,est:0,demo:0};ids.forEach(i=>{const t=res[i].trust,l=BYID[i].len;if(t==='field'||t==='obs')m.real+=l;else if(t==='est')m.est+=l;else m.demo+=l});return m}
 function modeLabel(){if(DS.kind==='demo')return ['시연 모드','가상 개념도 · 모든 속성이 가상값'];
-  if(S.dataMode==='real')return ['공개데이터 분석','샘플값을 쓰지 않음 · 공개데이터가 없는 항목은 결측(미확인)'];
-  return ['시연 모드(샘플 포함)','화면 시연용 · 폭 대부분과 단차·장애물 전부가 샘플값이라 실제 판단에 쓰면 안 됨']}
+  if(S.dataMode==='real')return ['공개데이터 분석','공개데이터만 사용 · 공개데이터가 없는 항목은 결측(확인 불가)'];
+  return ['시연 모드(가상 실측)','공개데이터 + 현장 확인 대상에 넣은 가상 실측값 · 실제 조사값이 아니므로 판단 근거로 쓰면 안 됨']}
 function setDataMode(m){if(S.dataMode===m)return;S.dataMode=m;applyMode(DS);MEMO.clear();if(typeof BASE!=='undefined'&&DS.key==='seoul:all')try{BASE=compute({w:1.2,s:5,d:2.0},[])}catch(e){}}
 function pubStats(c,minLen){const m=S.dataMode,k=S.minLen;S.minLen=minLen??S.minLen;S.dataMode='real';applyMode(DS);MEMO.clear();const r=compute(c,[]),l=siteList(c,[]);const o={cnt:{...r.cnt},km:r.km,go:l.sites.filter(x=>x.status==='go').length,cond:l.sites.filter(x=>x.status!=='go').length};S.dataMode=m;applyMode(DS);MEMO.clear();S.minLen=k;return o}
 
@@ -141,12 +143,12 @@ const mgrName=s=>MGR[mgrKey(s)][0],mgrNote=s=>MGR[mgrKey(s)][1];
 /* ---- 값 근거 분류: 확인(실측·공개자료) / 확인 필요(추정·샘플·결측) / 데이터 검증(이상값) ---- */
 const ANOM_S=20;
 function itemCls(r,k){const x=r.v.src[k];if(x==null)return 'miss';if(x==='est'&&k==='s'&&r.v.s>ANOM_S)return 'anom';return x}
-const ICL={field:'현장 실측',obs:'공개 자료',est:'추정',demo:'샘플',miss:'결측',anom:'이상값',plan:'계획값'};
-const CONF_C=['field','obs'];
+const ICL={field:'현장 실측',vfield:'가상 실측(시연)',obs:'공개 자료',est:'추정',demo:'샘플',miss:'결측',anom:'이상값',plan:'계획값'};
+const CONF_C=['field','obs','vfield'];
 function checkItems(r){return ['w','s','d','o'].map(k=>[k,itemCls(r,k)]).filter(([k,c])=>!CONF_C.includes(c)&&c!=='plan')}
 const fmtL=m=>m<1000?fmtN(Math.round(m))+'m':(m/1000).toFixed(m<10000?2:1).replace(/0$/,'')+'km';
 /* ---- 정비 검토 목록: 제약 구간을 근거에 따라 3분류, 정비 시 잠재 연결망(충족+미확인) 증가분으로 정렬 ---- */
-const PGRP={conf:['확인된 제약','공개 자료·현장 실측으로 기준 미달이 확인된 구간'],check:['현장 확인 필요','샘플·추정값으로만 제약 판정 — 실제 정비 필요 여부 미확인'],verify:['데이터 검증 대상','비정상 추정값(경사 20% 초과 추정 등)이 있어 정비 권고에서 제외']};
+const PGRP={conf:['확인된 제약','공개 자료·현장 실측(시연 모드에서는 가상 실측 포함)으로 기준 미달이 확인된 구간'],check:['현장 확인 필요','샘플·추정값으로만 제약 판정 — 실제 정비 필요 여부 미확인'],verify:['데이터 검증 대상','비정상 추정값(경사 20% 초과 추정 등)이 있어 정비 권고에서 제외']};
 function priorityList(c=crit()){return memo('p',c,[],()=>{
   const cur=compute(c,[]),res=cur.res,nb=SEGS.filter(s=>res[s.id].st!=='bad').map(s=>s.id);
   const cs=components(nb),node={};cs.forEach((g,i)=>g.ids.forEach(id=>{const s=BYID[id];[s.a.join(','),s.b.join(',')].forEach(k=>{node[k]=i})}));

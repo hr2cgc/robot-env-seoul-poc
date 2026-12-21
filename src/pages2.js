@@ -114,7 +114,7 @@ function pgScenarios(){
 }
 
 /* ============ 정비 지원: 시뮬레이션 표시 · 우선순위 ============ */
-function simStrip(){const m=modeLabel();return `<div class="blk simstrip"><span class="tag unk">시뮬레이션</span><span><b>판정 데이터: ${m[0]}</b> — ${m[1]}</span>${S.dataMode!=='real'&&DS.kind==='real'?'<span class="sub">샘플값이 섞인 결과입니다. ‘공개데이터만’으로 바꾸면 샘플값 없이 다시 계산합니다.</span>':''}</div>`}
+function simStrip(){const m=modeLabel();return `<div class="blk simstrip"><span class="tag unk">시뮬레이션</span><span><b>판정 데이터: ${m[0]}</b> — ${m[1]}</span>${S.dataMode!=='real'&&DS.kind==='real'?'<span class="sub">가상 실측값이 섞인 시연 결과입니다. ‘공개데이터 분석’으로 바꾸면 가상값 없이 다시 계산합니다.</span>':''}</div>`}
 function pickCard(){const n=(S.fixIds||[]).length,on=S.scen.pick&&n;return `<div class="blk" style="flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:6px;${on?'':'opacity:.75'}"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">우선순위 선택 구간 정비</b><span class="sw ${on?'on':''}" data-act="scenToggle" data-arg="pick" role="switch" aria-checked="${!!on}" aria-label="우선순위 선택 구간 정비"></span></div><div class="sub" style="line-height:1.5;min-height:42px">정비 검토 목록에서 고른 구간만 기준을 맞추도록 정비했다고 가정합니다.</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub">선택 <b style="color:var(--text);font-weight:600">${fmtN(n)}</b>개 구간</span><a class="lnk" data-go="#/priority">고르기</a></div></div>`}
 function prioGroup(){const all=priorityList(),g=S.pGrp;if(g&&all.some(x=>x.grp===g))return g;return all.some(x=>x.grp==='conf')?'conf':all.some(x=>x.grp==='check')?'check':'verify'}
 function prioRows(){const g=prioGroup();return priorityList().filter(x=>x.grp===g&&(S.mgrF==='all'||mgrKey(x.s)===S.mgrF))}

@@ -14,11 +14,11 @@ const PURPOSES=[
   {k:'expand',n:'자치구별 운행환경 비교',bg:'같은 운행조건으로 서울시·자치구 단위 운행환경을 비교하기 위함'}];
 const REQ_ORGS=()=>['서울특별시 보행환경개선과','서울특별시 (기타 부서)','서울시설공단'].concat(GU.map(g=>g[0]));
 const REQ_AREAS=()=>[['corr:cgc','청계천 산책로 일대 (제설로봇 시나리오)','제설로봇 실증 현장으로 언론에 거론된 곳 · 확정된 실증 경로가 아니며 실증 구간이 공개되지 않아 하천 전 구간을 시연 범위로 씀 · 실제 정비 대상지 여부 확인 안 됨'],['fav:yd735','영동대로 735 일대 (순찰로봇 시나리오)','강남구가 공개한 순찰로봇 실증 위치(영동대로 735) 주변 약 700m 사각 범위 · 실제 실증 경로와 정비 대상지 일치 여부 확인 안 됨'],['fav:dosan','도산공원 주변 (순찰로봇 시나리오)','강남구가 공개한 공원 순찰로봇 실증 장소 주변 약 700m 사각 범위 · 공원은 공원 관리기관, 주변 보도는 도로관리청 소관으로 관리 주체가 다를 수 있음'],['scope:all','서울특별시 전체','25개 자치구']].concat(GU.map(g=>['gu:'+g[0],g[0],'자치구 행정구역']));
-S.reqs=[];try{S.reqs=JSON.parse(localStorage.getItem('pm-reqs')||'[]')}catch(e){}
-try{const rp=JSON.parse(localStorage.getItem('pm-reports')||'[]');if(Array.isArray(rp)&&rp.length&&!S.reports.length)S.reports=rp}catch(e){}
-function saveReports(){try{localStorage.setItem('pm-reports',JSON.stringify(S.reports.slice(0,30)))}catch(e){}}
+S.reqs=[];try{S.reqs=JSON.parse(localStorage.getItem('tb-reqs')||'[]')}catch(e){}
+try{const rp=JSON.parse(localStorage.getItem('tb-reports')||'[]');if(Array.isArray(rp)&&rp.length&&!S.reports.length)S.reports=rp}catch(e){}
+function saveReports(){try{localStorage.setItem('tb-reports',JSON.stringify(S.reports.slice(0,30)))}catch(e){}}
 S.reqDraft=S.reqDraft||{org:'서울특별시 보행환경개선과',purpose:'fix',area:'corr:cgc',robot:'snow',w:1.2,s:5,d:2,minLen:800,by:''};
-function saveReqs(){try{localStorage.setItem('pm-reqs',JSON.stringify(S.reqs.slice(0,50)))}catch(e){}}
+function saveReqs(){try{localStorage.setItem('tb-reqs',JSON.stringify(S.reqs.slice(0,50)))}catch(e){}}
 const purposeOf=k=>PURPOSES.find(p=>p.k===k)||PURPOSES[0];
 const robotOf=k=>ROBOTS.find(r=>r.k===k)||ROBOTS[0];
 
